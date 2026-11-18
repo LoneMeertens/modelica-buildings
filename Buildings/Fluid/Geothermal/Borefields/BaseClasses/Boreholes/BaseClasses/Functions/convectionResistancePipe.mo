@@ -47,6 +47,17 @@ protected
   Real eps_D = roughness / (2*rTub_in)
     "Relative pipe roughness epsilon/D";
 
+  // Churchill friction factor at the three fixed anchor Reynolds numbers. These depend
+  // only on Re_turb, h_fd and eps_D -- all constants for a given geometry -- so they do
+  // not vary with flow or temperature. Evaluating them once instead of six times per call
+  // removes the dominant cost of this branch, which is taken for ALL Re < Re_turb, i.e.
+  // laminar AND transitional flow. Pr is deliberately NOT hoisted: it carries the whole
+  // temperature dependence and must still be re-evaluated every call.
+  Real fTurb "Churchill f at Re = Re_turb";
+  Real fTurbP "Churchill f at Re = Re_turb + h_fd";
+  Real fTurbM "Churchill f at Re = Re_turb - h_fd";
+  Real PrFac "Pr^(2/3) - 1, shared by the three Gnielinski anchors";
+
   // Quintic Hermite anchor scalars 
   Real NuTurb
     "Gnielinski Nu at Re = Re_turb (upper anchor of quintic Hermite)";
@@ -101,27 +112,24 @@ algorithm
     //   t   = (Re - Re_lam) / L_trans in [0,1]
     // ------------------------------------------------------------------
 
-    // Anchor scalars at Re_turb via central finite differences
-    NuTurb   := (.Buildings.Fluid.FixedResistances.Functions.churchillFrictionFactor(
-                   Re=Re_turb, eps_D=eps_D)/8)
-                *(Re_turb - 1000)*Pr
-                / (1 + 12.7*sqrt(
-                     .Buildings.Fluid.FixedResistances.Functions.churchillFrictionFactor(
-                       Re=Re_turb, eps_D=eps_D)/8)*(Pr^(2/3) - 1));
+    // Anchor scalars at Re_turb via central finite differences.
+    // The three friction factors are evaluated once each; Pr still varies per call.
+    fTurb  := .Buildings.Fluid.FixedResistances.Functions.churchillFrictionFactor(
+                Re=Re_turb, eps_D=eps_D);
+    fTurbP := .Buildings.Fluid.FixedResistances.Functions.churchillFrictionFactor(
+                Re=Re_turb + h_fd, eps_D=eps_D);
+    fTurbM := .Buildings.Fluid.FixedResistances.Functions.churchillFrictionFactor(
+                Re=Re_turb - h_fd, eps_D=eps_D);
+    PrFac  := Pr^(2/3) - 1;
 
-    NuTurb_fdp := (.Buildings.Fluid.FixedResistances.Functions.churchillFrictionFactor(
-                     Re=Re_turb + h_fd, eps_D=eps_D)/8)
-                  *(Re_turb + h_fd - 1000)*Pr
-                  / (1 + 12.7*sqrt(
-                       .Buildings.Fluid.FixedResistances.Functions.churchillFrictionFactor(
-                         Re=Re_turb + h_fd, eps_D=eps_D)/8)*(Pr^(2/3) - 1));
+    NuTurb     := (fTurb/8)*(Re_turb - 1000)*Pr
+                  / (1 + 12.7*sqrt(fTurb/8)*PrFac);
 
-    NuTurb_fdm := (.Buildings.Fluid.FixedResistances.Functions.churchillFrictionFactor(
-                     Re=Re_turb - h_fd, eps_D=eps_D)/8)
-                  *(Re_turb - h_fd - 1000)*Pr
-                  / (1 + 12.7*sqrt(
-                       .Buildings.Fluid.FixedResistances.Functions.churchillFrictionFactor(
-                         Re=Re_turb - h_fd, eps_D=eps_D)/8)*(Pr^(2/3) - 1));
+    NuTurb_fdp := (fTurbP/8)*(Re_turb + h_fd - 1000)*Pr
+                  / (1 + 12.7*sqrt(fTurbP/8)*PrFac);
+
+    NuTurb_fdm := (fTurbM/8)*(Re_turb - h_fd - 1000)*Pr
+                  / (1 + 12.7*sqrt(fTurbM/8)*PrFac);
 
     dNuTurb_scaled  := (NuTurb_fdp - NuTurb_fdm) / (2*h_fd) * L_trans;
     d2NuTurb_scaled := (NuTurb_fdp - 2*NuTurb + NuTurb_fdm) / h_fd^2 * L_trans^2;
