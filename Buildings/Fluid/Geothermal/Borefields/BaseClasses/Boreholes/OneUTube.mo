@@ -32,6 +32,15 @@ model OneUTube "Single U-tube borehole heat exchanger"
     each final T_ref=T_ref,
     each final kUBend=kUBend,
     each final use_TDepRConv=use_TDepRConv,
+    each final use_suppliedProperties=aggregateProperties,
+    each cpMedSup1=cpAgg1,
+    each kMedSup1=kAgg1,
+    each muMedSup1=muAgg1,
+    each rhoMedSup1=rhoAgg1,
+    each cpMedSup2=cpAgg2,
+    each kMedSup2=kAgg2,
+    each muMedSup2=muAgg2,
+    each rhoMedSup2=rhoAgg2,
     each final allowFlowReversal1=allowFlowReversal,
     each final allowFlowReversal2=allowFlowReversal,
     each final show_T=show_T,
@@ -41,7 +50,83 @@ model OneUTube "Single U-tube borehole heat exchanger"
     final TGro_start=TGro_start) "Borehole segments"
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));
 
+protected
+  final parameter Boolean aggregateProperties=
+    propertyResolution == Buildings.Fluid.Types.PropertyResolution.PerLeg and
+    (use_TDepRConv or
+     fluidProperties == Buildings.Fluid.Types.FluidProperties.ActualTemperature)
+    "True if the fluid properties are evaluated once per leg rather than per segment";
+
+  final parameter Buildings.Fluid.BaseClasses.Media.Types.TemperatureDependentPropertyFluid
+    tDepFluid=
+    Buildings.Fluid.BaseClasses.Media.Functions.temperatureDependentFluidFromMediumName(
+      mediumName=Medium.mediumName)
+    "Fluid type used for the temperature-dependent property evaluation";
+
+  final parameter Modelica.Units.SI.MassFraction X_a_internal=
+    if tDepFluid ==
+      Buildings.Fluid.BaseClasses.Media.Types.TemperatureDependentPropertyFluid.Water
+    then 0
+    else Buildings.Fluid.BaseClasses.Media.Functions.massFractionFromMediumName(
+      mediumName=Medium.mediumName)
+    "Antifreeze mass fraction, parsed from the medium name";
+
+  final parameter Modelica.Units.SI.SpecificHeatCapacity cpMed_default=
+    Medium.specificHeatCapacityCp(Medium.setState_pTX(
+      Medium.p_default, Medium.T_default, Medium.X_default))
+    "Specific heat capacity at the medium's reference state";
+  final parameter Modelica.Units.SI.ThermalConductivity kMed_default=
+    Medium.thermalConductivity(Medium.setState_pTX(
+      Medium.p_default, Medium.T_default, Medium.X_default))
+    "Thermal conductivity at the medium's reference state";
+  final parameter Modelica.Units.SI.DynamicViscosity muMed_default=
+    Medium.dynamicViscosity(Medium.setState_pTX(
+      Medium.p_default, Medium.T_default, Medium.X_default))
+    "Dynamic viscosity at the medium's reference state";
+  final parameter Modelica.Units.SI.Density rhoMed_default=
+    Medium.density(Medium.setState_pTX(
+      Medium.p_default, Medium.T_default, Medium.X_default))
+    "Density at the medium's reference state";
+
+  Modelica.Units.SI.Temperature TAvg1 "Leg-average fluid temperature, pipe 1";
+  Modelica.Units.SI.Temperature TAvg2 "Leg-average fluid temperature, pipe 2";
+  Modelica.Units.SI.SpecificHeatCapacity cpAgg1 "Leg specific heat capacity, pipe 1";
+  Modelica.Units.SI.ThermalConductivity kAgg1 "Leg thermal conductivity, pipe 1";
+  Modelica.Units.SI.DynamicViscosity muAgg1 "Leg dynamic viscosity, pipe 1";
+  Modelica.Units.SI.Density rhoAgg1 "Leg density, pipe 1";
+  Modelica.Units.SI.SpecificHeatCapacity cpAgg2 "Leg specific heat capacity, pipe 2";
+  Modelica.Units.SI.ThermalConductivity kAgg2 "Leg thermal conductivity, pipe 2";
+  Modelica.Units.SI.DynamicViscosity muAgg2 "Leg dynamic viscosity, pipe 2";
+  Modelica.Units.SI.Density rhoAgg2 "Leg density, pipe 2";
+
 equation
+  // The segments of a leg are in series, so they all carry the same mass flow and
+  // differ only through the temperature profile down the borehole. Evaluating the
+  // properties once from the leg-average temperature and sharing them therefore costs
+  // nSeg times fewer property evaluations, and leaves the series pressure drop and the
+  // convection resistance exact for those properties.
+  if aggregateProperties then
+    TAvg1 = sum(intHex[i].vol1.T for i in 1:nSeg)/nSeg;
+    TAvg2 = sum(intHex[i].vol2.T for i in 1:nSeg)/nSeg;
+    (cpAgg1, kAgg1, muAgg1, rhoAgg1) =
+      Buildings.Fluid.BaseClasses.Media.Functions.fluidProperties_T(
+        fluid=tDepFluid, T=TAvg1, p=Medium.p_default, X_a=X_a_internal);
+    (cpAgg2, kAgg2, muAgg2, rhoAgg2) =
+      Buildings.Fluid.BaseClasses.Media.Functions.fluidProperties_T(
+        fluid=tDepFluid, T=TAvg2, p=Medium.p_default, X_a=X_a_internal);
+  else
+    TAvg1 = Medium.T_default;
+    TAvg2 = Medium.T_default;
+    cpAgg1 = cpMed_default;
+    kAgg1 = kMed_default;
+    muAgg1 = muMed_default;
+    rhoAgg1 = rhoMed_default;
+    cpAgg2 = cpMed_default;
+    kAgg2 = kMed_default;
+    muAgg2 = muMed_default;
+    rhoAgg2 = rhoMed_default;
+  end if;
+
   connect(port_a, intHex[1].port_a1) annotation (Line(
       points={{-100,5.55112e-016},{-52,5.55112e-016},{-52,6},{-10,6}},
       color={0,127,255},

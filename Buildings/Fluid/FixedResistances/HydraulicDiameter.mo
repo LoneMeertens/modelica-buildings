@@ -79,6 +79,14 @@ model HydraulicDiameter
   Modelica.Units.SI.ReynoldsNumber Re
     "Reynolds number";
 
+  parameter Boolean use_suppliedProperties = false
+    "Set to true if the parent model evaluates the fluid properties and supplies them"
+    annotation (Evaluate=true, Dialog(tab="Advanced", group="Pressure drop"));
+  input Modelica.Units.SI.DynamicViscosity muMedSup = muMed
+    "Supplied dynamic viscosity, used if use_suppliedProperties";
+  input Modelica.Units.SI.Density rhoMedSup = rhoMed
+    "Supplied density, used if use_suppliedProperties";
+
 protected
   final parameter .Buildings.Fluid.BaseClasses.Media.Types.TemperatureDependentPropertyFluid
     tDepFluid =
@@ -131,7 +139,28 @@ equation
     dh > 0,
     "In " + getInstanceName() + ": The hydraulic diameter dh must be positive.");
 
-  if computePressureDrop and
+  if use_suppliedProperties then
+
+    // The parent has already evaluated the properties for this leg, so do not repeat
+    // the evaluation per segment. Everything else behaves as the frozen-property case.
+    XiAct = zeros(Medium.nXi);
+    XAct = Medium.X_default;
+    hAct = Medium.h_default;
+    TAct = T_ref;
+
+    staAct = Medium.setState_pTX(
+      p=Medium.p_default,
+      T=T_ref,
+      X=Medium.X_default);
+
+    staRef = staAct;
+
+    muMedRef = muMedSup;
+    rhoMedRef = rhoMedSup;
+    muMedAct = muMedSup;
+    rhoMedAct = rhoMedSup;
+
+  elseif computePressureDrop and
      fluidProperties == Buildings.Fluid.Types.FluidProperties.ActualTemperature then
 
     XiAct =

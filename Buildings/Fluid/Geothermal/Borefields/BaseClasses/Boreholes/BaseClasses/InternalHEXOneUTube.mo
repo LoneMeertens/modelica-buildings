@@ -39,7 +39,10 @@ model InternalHEXOneUTube
       final linearized=linearizeFlowResistance1,
       final n=n1,
       final deltaM=deltaM1,
-      final dp_nominal=dp1_nominal),
+      final dp_nominal=dp1_nominal,
+      final use_suppliedProperties=use_suppliedProperties,
+      muMedSup=muMedSup1,
+      rhoMedSup=rhoMedSup1),
     redeclare final Buildings.Fluid.FixedResistances.PressureDropPipe preDro2(
       final computePressureDrop=computePressureDrop,
       final use_detailedPressureDrop=use_detailedPressureDrop,
@@ -55,7 +58,10 @@ model InternalHEXOneUTube
       final linearized=linearizeFlowResistance2,
       final n=n2,
       final deltaM=deltaM2,
-      final dp_nominal=dp2_nominal));
+      final dp_nominal=dp2_nominal,
+      final use_suppliedProperties=use_suppliedProperties,
+      muMedSup=muMedSup2,
+      rhoMedSup=rhoMedSup2));
 
   Modelica.Units.SI.ThermalResistance RVol1_val
     "Convective and thermal resistance at fluid 1";
@@ -99,6 +105,26 @@ model InternalHEXOneUTube
         rotation=90,
         origin={0,28})));
 
+  parameter Boolean use_suppliedProperties = false
+    "Set to true if the parent model evaluates the fluid properties and supplies them"
+    annotation (Evaluate=true, Dialog(tab="Advanced", group="Heat transfer"));
+  input Modelica.Units.SI.SpecificHeatCapacity cpMedSup1 = Medium.cp_const
+    "Supplied specific heat capacity of pipe 1, used if use_suppliedProperties";
+  input Modelica.Units.SI.ThermalConductivity kMedSup1 = Medium.lambda_const
+    "Supplied thermal conductivity of pipe 1, used if use_suppliedProperties";
+  input Modelica.Units.SI.DynamicViscosity muMedSup1 = Medium.eta_const
+    "Supplied dynamic viscosity of pipe 1, used if use_suppliedProperties";
+  input Modelica.Units.SI.Density rhoMedSup1 = Medium.d_const
+    "Supplied density of pipe 1, used if use_suppliedProperties";
+  input Modelica.Units.SI.SpecificHeatCapacity cpMedSup2 = Medium.cp_const
+    "Supplied specific heat capacity of pipe 2, used if use_suppliedProperties";
+  input Modelica.Units.SI.ThermalConductivity kMedSup2 = Medium.lambda_const
+    "Supplied thermal conductivity of pipe 2, used if use_suppliedProperties";
+  input Modelica.Units.SI.DynamicViscosity muMedSup2 = Medium.eta_const
+    "Supplied dynamic viscosity of pipe 2, used if use_suppliedProperties";
+  input Modelica.Units.SI.Density rhoMedSup2 = Medium.d_const
+    "Supplied density of pipe 2, used if use_suppliedProperties";
+
 protected
   parameter Real Rgg_val(fixed=false)
     "Thermal resistance between the two grout zones";
@@ -141,7 +167,19 @@ initial equation
       instanceName=getInstanceName());
 
 equation
-  if use_TDepRConv then
+  if use_suppliedProperties then
+
+    cpMed1Act = cpMedSup1;
+    kMed1Act = kMedSup1;
+    muMed1Act = muMedSup1;
+    rhoMed1Act = rhoMedSup1;
+
+    cpMed2Act = cpMedSup2;
+    kMed2Act = kMedSup2;
+    muMed2Act = muMedSup2;
+    rhoMed2Act = rhoMedSup2;
+
+  elseif use_TDepRConv then
 
     (cpMed1Act, kMed1Act, muMed1Act, rhoMed1Act) =
       .Buildings.Fluid.BaseClasses.Media.Functions.fluidProperties_T(

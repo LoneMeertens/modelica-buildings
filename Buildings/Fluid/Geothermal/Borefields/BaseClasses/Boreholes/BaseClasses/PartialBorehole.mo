@@ -67,6 +67,13 @@ partial model PartialBorehole
         group="Pressure drop",
         enable=computePressureDrop));
 
+  parameter Buildings.Fluid.Types.PropertyResolution propertyResolution=
+    Buildings.Fluid.Types.PropertyResolution.PerSegment
+    "Spatial resolution of temperature-dependent fluid-property evaluation"
+    annotation (
+      Evaluate=true,
+      Dialog(tab="Advanced", group="Fluid properties"));
+
   parameter Buildings.Fluid.Types.FluidProperties fluidProperties =
     Buildings.Fluid.Types.FluidProperties.DefaultTemperature
     "Fluid-property evaluation for the detailed pressure drop calculation"

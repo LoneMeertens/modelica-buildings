@@ -96,6 +96,27 @@ This is for
 </li>
 </ul>
 </html>"));
+
+  type PropertyResolution = enumeration(
+      PerSegment
+        "Evaluate fluid properties from each segment's own fluid state",
+      PerLeg
+        "Evaluate fluid properties once per U-tube leg, from the leg-average state")
+    "Enumeration to configure the spatial resolution of fluid-property evaluation"
+    annotation (Documentation(info="<html>
+<p>
+Enumeration to configure the spatial resolution at which temperature-dependent fluid
+properties are evaluated inside a borehole. It is orthogonal to
+<a href=\"modelica://Buildings.Fluid.Types.FluidProperties\">FluidProperties</a>, which
+selects the temperature at which they are evaluated.
+</p>
+<table summary=\"resolutions\" border=\"1\">
+<tr><th>Enumeration</th><th>Description</th></tr>
+<tr><td>PerSegment</td><td>Each discretisation segment evaluates its own properties.</td></tr>
+<tr><td>PerLeg</td><td>One evaluation per U-tube leg, from the leg-average fluid state,
+shared by every segment of that leg.</td></tr>
+</table>
+</html>"));
   type HeatExchangerConfiguration = enumeration(
       ParallelFlow "Parallel flow",
       CounterFlow "Counter flow",

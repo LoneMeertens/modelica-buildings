@@ -83,6 +83,15 @@ model TwoUTube "Double U-tube borehole heat exchanger"
   annotation (Placement(transformation(extent={{-10,-30},{10,10}})));
 
 
+initial equation
+  // PerLeg aggregation is implemented for the single U-tube only. Without this the
+  // parameter would be silently ignored here and the model would quietly run at
+  // PerSegment, which is the kind of mismatch that looks like a null result.
+  assert(propertyResolution ==
+           Buildings.Fluid.Types.PropertyResolution.PerSegment,
+    "propertyResolution = PerLeg is not implemented for the double U-tube borehole; "
+  + "use PerSegment, or extend TwoUTube the way OneUTube does.");
+
 equation
   // Couple borehole port_a and port_b to first borehole segment.
   connect(port_a, intHex[1].port_a1) annotation (Line(

@@ -127,6 +127,13 @@ partial model PartialBorefield
       group="Pressure drop",
       enable=computePressureDrop and use_detailedPressureDrop));
 
+  parameter Buildings.Fluid.Types.PropertyResolution propertyResolution=
+    Buildings.Fluid.Types.PropertyResolution.PerSegment
+    "Spatial resolution of temperature-dependent fluid-property evaluation"
+    annotation (
+      Evaluate=true,
+      Dialog(tab="Advanced", group="Fluid properties"));
+
   parameter Boolean use_TDepRConv = false
     "Set to true to evaluate fluid thermal properties from the local medium state for the pipe convection resistance"
     annotation (
@@ -199,7 +206,8 @@ partial model PartialBorefield
     final fluidProperties=fluidProperties,
     final T_ref=T_ref,
     final kUBend=kUBend,
-    final use_TDepRConv=use_TDepRConv) "Borehole"
+    final use_TDepRConv=use_TDepRConv,
+    final propertyResolution=propertyResolution) "Borehole"
     annotation (Placement(transformation(extent={{-10,-50},{10,-30}})));
 
 protected

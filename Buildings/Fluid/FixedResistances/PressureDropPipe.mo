@@ -134,6 +134,14 @@ model PressureDropPipe
   Modelica.Units.SI.ReynoldsNumber Re
     "Reynolds number";
 
+  parameter Boolean use_suppliedProperties = false
+    "Set to true if the parent model evaluates the fluid properties and supplies them"
+    annotation (Evaluate=true, Dialog(tab="Advanced", group="Pressure drop"));
+  input Modelica.Units.SI.DynamicViscosity muMedSup = muMed
+    "Supplied dynamic viscosity, used if use_suppliedProperties";
+  input Modelica.Units.SI.Density rhoMedSup = rhoMed
+    "Supplied density, used if use_suppliedProperties";
+
 protected
   final parameter Boolean use_detailedPressureDrop_internal =
     computePressureDrop and use_detailedPressureDrop
@@ -183,7 +191,10 @@ protected
     final fluidProperties=fluidProperties,
     final T_ref=T_ref,
     final rhoMed=rhoMed,
-    final muMed=muMed)
+    final muMed=muMed,
+    final use_suppliedProperties=use_suppliedProperties,
+    muMedSup=muMedSup,
+    rhoMedSup=rhoMedSup)
     if use_detailedPressureDrop_internal
     "Pressure drop model using Darcy-Weisbach equation"
     annotation (Placement(transformation(extent={{-10,-10},{10,10}})));

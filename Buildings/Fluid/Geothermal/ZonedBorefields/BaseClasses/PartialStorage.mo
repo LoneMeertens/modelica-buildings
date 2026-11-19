@@ -138,6 +138,13 @@ extends
       group="Pressure drop",
       enable=use_detailedPressureDrop and
              fluidProperties == Buildings.Fluid.Types.FluidProperties.Constant));
+  parameter Buildings.Fluid.Types.PropertyResolution propertyResolution=
+    Buildings.Fluid.Types.PropertyResolution.PerSegment
+    "Spatial resolution of temperature-dependent fluid-property evaluation"
+    annotation (
+      Evaluate=true,
+      Dialog(tab="Advanced", group="Fluid properties"));
+
   parameter Boolean use_TDepRConv = false
     "Set to true to evaluate fluid thermal properties from the local medium state for the pipe convection resistance"
     annotation (
@@ -175,7 +182,8 @@ extends
     each final rhoMed=rhoMed,
     each final muMed=muMed,
     each final kUBend=kUBend,
-    each final use_TDepRConv=use_TDepRConv) "Borehole"
+    each final use_TDepRConv=use_TDepRConv,
+    each final propertyResolution=propertyResolution) "Borehole"
     annotation (Placement(transformation(extent={{-10,-50},{10,-30}})));
 
   Buildings.Fluid.Geothermal.ZonedBorefields.BaseClasses.HeatTransfer.GroundTemperatureResponse groTemRes(
