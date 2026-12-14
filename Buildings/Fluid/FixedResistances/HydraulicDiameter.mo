@@ -139,7 +139,12 @@ equation
     dh > 0,
     "In " + getInstanceName() + ": The hydraulic diameter dh must be positive.");
 
-  if use_suppliedProperties then
+  // As on the convection-resistance side, the supplied values may be used only when this
+  // component was actually asked for temperature-dependent properties. The parent may have
+  // aggregated them for the convection resistance alone, and using them here would override
+  // a frozen-property pressure-drop setting.
+  if use_suppliedProperties and computePressureDrop and
+     fluidProperties == Buildings.Fluid.Types.FluidProperties.ActualTemperature then
 
     // The parent has already evaluated the properties for this leg, so do not repeat
     // the evaluation per segment. Everything else behaves as the frozen-property case.

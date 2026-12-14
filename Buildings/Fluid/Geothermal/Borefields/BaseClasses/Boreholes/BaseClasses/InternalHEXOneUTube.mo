@@ -167,7 +167,12 @@ initial equation
       instanceName=getInstanceName());
 
 equation
-  if use_suppliedProperties then
+  // These properties feed the convection resistance only, so the supplied values may be
+  // used only when the convection resistance is asked to be temperature-dependent. Gating
+  // on use_suppliedProperties alone made the resistance temperature-dependent whenever the
+  // parent aggregated properties for the PRESSURE DROP, silently overriding
+  // use_TDepRConv=false.
+  if use_suppliedProperties and use_TDepRConv then
 
     cpMed1Act = cpMedSup1;
     kMed1Act = kMedSup1;

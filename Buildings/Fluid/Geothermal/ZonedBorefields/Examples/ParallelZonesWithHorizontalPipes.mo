@@ -117,7 +117,7 @@ model ParallelZonesWithHorizontalPipes
     computePressureDrop=true,
     use_detailedPressureDrop=true,
     fluidProperties=Buildings.Fluid.Types.FluidProperties.ActualTemperature,
-    use_TDepRConv=false)
+    use_TDepRConv=true)
     "Zoned borefield with three parallel zones"
     annotation (Placement(transformation(extent={{40,-10},{60,10}})));
 
