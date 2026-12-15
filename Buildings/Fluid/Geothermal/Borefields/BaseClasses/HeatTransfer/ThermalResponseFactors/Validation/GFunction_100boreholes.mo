@@ -9,7 +9,13 @@ model GFunction_100boreholes
   parameter Modelica.Units.SI.Height hBor=150 "Borehole length";
   parameter Modelica.Units.SI.Height dBor=4 "Borehole buried depth";
   parameter Modelica.Units.SI.Radius rBor=0.075 "Borehole radius";
-  parameter Modelica.Units.SI.ThermalDiffusivity aSoi=1e-6
+  parameter Modelica.Units.SI.ThermalDiffusivity aSoi=2.5/(1800*1200)
+    // = kSoi/(dSoi*cSoi) of
+    // Buildings.Fluid.Geothermal.Borefields.Validation.BaseClasses.ConstantHeatInjection_100Boreholes_Soil,
+    // so that this g-function is the one the companion validation case
+    // ConstantHeatInjection_100Boreholes actually realises. It was 1e-6, which differs
+    // from that record by 15.7 % and made the two models disagree by 1.5 K RMS when
+    // compared at equal clock time.
     "Ground thermal diffusivity used in g-function evaluation";
   parameter Integer nSeg = 12 "Number of line source segments per borehole";
   parameter Integer nTimSho = 26 "Number of time steps in short time region";
