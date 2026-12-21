@@ -97,6 +97,49 @@ This is for
 </ul>
 </html>"));
 
+  type FidelityLevel = enumeration(
+      Nominal
+        "Nominal pressure drop scaled from one design point; properties from the medium",
+      ReferenceTemperature
+        "Darcy-Weisbach pressure drop; properties at a fixed reference temperature",
+      PerComponent
+        "Darcy-Weisbach pressure drop; properties from the component's own fluid state",
+      PerElement
+        "Darcy-Weisbach pressure drop; properties from each discretisation element's state")
+    "Enumeration to select the modelling fidelity of pressure drop and fluid properties"
+    annotation (Documentation(info="<html>
+<p>
+Enumeration that selects, with a single parameter, how a component evaluates its
+pressure drop and the fluid properties that enter the pressure drop and the convective
+resistance. It replaces the combination of
+<a href=\"modelica://Buildings.Fluid.Types.FluidProperties\">FluidProperties</a>,
+<a href=\"modelica://Buildings.Fluid.Types.PropertyResolution\">PropertyResolution</a>
+and the two boolean switches <code>use_TDepRConv</code> and
+<code>use_detailedPressureDrop</code>, of which only four combinations are meaningful.
+</p>
+<p>
+The levels are defined on the model rather than on any particular component, so they
+apply to pipes and to borefields alike:
+</p>
+<table summary=\"fidelity levels\" border=\"1\">
+<tr><th>Level</th><th>Pressure drop</th><th>Properties</th><th>Evaluated</th></tr>
+<tr><td>Nominal</td><td>nominal, proportional to the square of the mass flow rate</td>
+    <td>constants of the medium</td><td>once, at translation</td></tr>
+<tr><td>ReferenceTemperature</td><td>Darcy-Weisbach</td>
+    <td>at a fixed reference temperature</td><td>once, at translation</td></tr>
+<tr><td>PerComponent</td><td>Darcy-Weisbach</td>
+    <td>at the component's own fluid state</td><td>every step, once per component</td></tr>
+<tr><td>PerElement</td><td>Darcy-Weisbach</td>
+    <td>at each discretisation element's fluid state</td><td>every step, once per element</td></tr>
+</table>
+<p>
+Which levels a component can reach depends on how finely it is discretised. A single
+<a href=\"modelica://Buildings.Fluid.FixedResistances.PlugFlowPipe\">PlugFlowPipe</a>
+has one fluid state, so <code>PerElement</code> coincides with <code>PerComponent</code>
+for it; a discretised pipe or a borehole with several segments distinguishes them.
+</p>
+</html>"));
+
   type PropertyResolution = enumeration(
       PerSegment
         "Evaluate fluid properties from each segment's own fluid state",
