@@ -66,9 +66,7 @@ model BorefieldsTDepRConv
     energyDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,
     TExt0_start=TGro,
     allowFlowReversal=false,
-    use_detailedPressureDrop=true,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.DefaultTemperature,
-    use_TDepRConv=false)
+    fidelity=Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature)
     "Fixed-property water borefield"
     annotation (Placement(transformation(extent={{-10,50},{10,70}})));
 
@@ -79,9 +77,7 @@ model BorefieldsTDepRConv
     energyDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,
     TExt0_start=TGro,
     allowFlowReversal=false,
-    use_detailedPressureDrop=true,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.ActualTemperature,
-    use_TDepRConv=true)
+    fidelity=Buildings.Fluid.Types.FidelityLevel.PerComponent)
     "Water borefield with temperature-dependent pipe convection resistance"
     annotation (Placement(transformation(extent={{-10,10},{10,30}})));
 
@@ -92,9 +88,7 @@ model BorefieldsTDepRConv
     energyDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,
     TExt0_start=TGro,
     allowFlowReversal=false,
-    use_detailedPressureDrop=true,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.DefaultTemperature,
-    use_TDepRConv=false)
+    fidelity=Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature)
     "Fixed-property glycol borefield"
     annotation (Placement(transformation(extent={{-10,-30},{10,-10}})));
 
@@ -105,9 +99,7 @@ model BorefieldsTDepRConv
     energyDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,
     TExt0_start=TGro,
     allowFlowReversal=false,
-    use_detailedPressureDrop=true,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.ActualTemperature,
-    use_TDepRConv=true)
+    fidelity=Buildings.Fluid.Types.FidelityLevel.PerComponent)
     "Glycol borefield with temperature-dependent pipe convection resistance"
     annotation (Placement(transformation(extent={{-10,-70},{10,-50}})));
 

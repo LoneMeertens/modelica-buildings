@@ -80,9 +80,7 @@ model BorefieldsDarcyPressureDropVariableTemperature
     energyDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,
     TExt0_start=TGro,
     allowFlowReversal=false,
-    use_detailedPressureDrop=true,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.DefaultTemperature,
-    use_TDepRConv=false)
+    fidelity=Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature)
     "Fixed-property water borefield with Darcy pressure drop"
     annotation (Placement(transformation(extent={{-10,36},{10,56}})));
 
@@ -93,9 +91,7 @@ model BorefieldsDarcyPressureDropVariableTemperature
     energyDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,
     TExt0_start=TGro,
     allowFlowReversal=false,
-    use_detailedPressureDrop=true,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.ActualTemperature,
-    use_TDepRConv=false)
+    fidelity=Buildings.Fluid.Types.FidelityLevel.PerComponent)
     "Water borefield with temperature-dependent Darcy pressure drop"
     annotation (Placement(transformation(extent={{-10,0},{10,20}})));
 
@@ -106,9 +102,7 @@ model BorefieldsDarcyPressureDropVariableTemperature
     energyDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,
     TExt0_start=TGro,
     allowFlowReversal=false,
-    use_detailedPressureDrop=true,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.DefaultTemperature,
-    use_TDepRConv=false)
+    fidelity=Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature)
     "Fixed-property glycol borefield with Darcy pressure drop"
     annotation (Placement(transformation(extent={{-10,-36},{10,-16}})));
 
@@ -119,9 +113,7 @@ model BorefieldsDarcyPressureDropVariableTemperature
     energyDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,
     TExt0_start=TGro,
     allowFlowReversal=false,
-    use_detailedPressureDrop=true,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.ActualTemperature,
-    use_TDepRConv=false)
+    fidelity=Buildings.Fluid.Types.FidelityLevel.PerComponent)
     "Glycol borefield with temperature-dependent Darcy pressure drop"
     annotation (Placement(transformation(extent={{-10,-72},{10,-52}})));
 

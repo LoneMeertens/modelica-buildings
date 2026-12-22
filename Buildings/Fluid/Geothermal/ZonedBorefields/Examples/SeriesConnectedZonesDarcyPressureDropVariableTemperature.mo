@@ -3,9 +3,7 @@ model SeriesConnectedZonesDarcyPressureDropVariableTemperature
   "Validation of temperature-dependent Darcy-Weisbach pressure drop"
   extends Buildings.Fluid.Geothermal.ZonedBorefields.Examples.SeriesConnectedZones(
     borHol(
-      use_detailedPressureDrop=true,
-      fluidProperties=Buildings.Fluid.Types.FluidProperties.ActualTemperature,
-      use_TDepRConv=false),
+      fidelity=Buildings.Fluid.Types.FidelityLevel.PerComponent),
     conDat(
       roughness=0.001e-3));
 

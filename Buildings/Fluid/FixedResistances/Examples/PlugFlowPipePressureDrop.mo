@@ -84,10 +84,9 @@ model PlugFlowPipePressureDrop
     T_start_in=293.15,
     T_start_out=293.15,
     disableComputeFlowResistance=true,
-    use_detailedPressureDrop=false,
+    fidelity=Buildings.Fluid.Types.FidelityLevel.Nominal,
     dp_nominal=0,
     kMinor=0,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.DefaultTemperature,
     T_ref=293.15)
     "Plug flow pipe with lossless pressure drop option"
     annotation (Placement(transformation(extent={{10,50},{30,70}})));
@@ -106,13 +105,12 @@ model PlugFlowPipePressureDrop
     T_start_in=293.15,
     T_start_out=293.15,
     disableComputeFlowResistance=false,
-    use_detailedPressureDrop=false,
+    fidelity=Buildings.Fluid.Types.FidelityLevel.Nominal,
     dp_nominal=50,
     n=2,
     from_dp=false,
     linearized=false,
     kMinor=0,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.DefaultTemperature,
     T_ref=293.15)
     "Plug flow pipe with nominal pressure drop option"
     annotation (Placement(transformation(extent={{10.0,-10.0},{30.0,10.0}},rotation = 0.0,origin = {0.0,0.0})));
@@ -131,9 +129,8 @@ model PlugFlowPipePressureDrop
     T_start_in=293.15,
     T_start_out=293.15,
     disableComputeFlowResistance=false,
-    use_detailedPressureDrop=true,
+    fidelity=Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature,
     kMinor=0,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.DefaultTemperature,
     T_ref=293.15)
     "Plug flow pipe with detailed Darcy-Weisbach pressure drop option"
     annotation (Placement(transformation(extent={{10,-70},{30,-50}})));
@@ -208,12 +205,12 @@ The example compares three configurations:
 </li>
 <li>
 <code>pipNom</code> uses the nominal pressure drop option by setting
-<code>use_detailedPressureDrop=false</code> and specifying
+<code>fidelity = Buildings.Fluid.Types.FidelityLevel.Nominal</code> and specifying
 <code>dp_nominal</code>.
 </li>
 <li>
 <code>pipDet</code> uses the detailed Darcy-Weisbach option by setting
-<code>use_detailedPressureDrop=true</code>.
+<code>fidelity = Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature</code>.
 </li>
 </ul>
 <p>

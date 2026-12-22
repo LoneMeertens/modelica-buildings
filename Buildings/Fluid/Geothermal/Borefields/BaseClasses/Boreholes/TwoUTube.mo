@@ -7,27 +7,25 @@ model TwoUTube "Double U-tube borehole heat exchanger"
     redeclare each final package Medium = Medium,
     each final borFieDat=borFieDat,
     each final computePressureDrop=computePressureDrop,
-    each final use_detailedPressureDrop=use_detailedPressureDrop,
-    each final fluidProperties=fluidProperties,
+    each final fidelity=fidelity,
     each final T_ref=T_ref,
     each final kUBend=kUBend,
-    each final use_TDepRConv=use_TDepRConv,
     each final hSeg=borFieDat.conDat.hBor/nSeg,
     final dp1_nominal={
-      if i == 1 and computePressureDrop and not use_detailedPressureDrop and
+      if i == 1 and computePressureDrop and fidelity == Buildings.Fluid.Types.FidelityLevel.Nominal and
         borFieDat.conDat.borCon == Buildings.Fluid.Geothermal.Borefields.Types.BoreholeConfiguration.DoubleUTubeParallel then
         dp_nominal
-      elseif i == 1 and computePressureDrop and not use_detailedPressureDrop and
+      elseif i == 1 and computePressureDrop and fidelity == Buildings.Fluid.Types.FidelityLevel.Nominal and
         borFieDat.conDat.borCon == Buildings.Fluid.Geothermal.Borefields.Types.BoreholeConfiguration.DoubleUTubeSeries then
         dp_nominal/2
       else
         0
       for i in 1:nSeg},
     final dp3_nominal={
-      if i == 1 and computePressureDrop and not use_detailedPressureDrop and
+      if i == 1 and computePressureDrop and fidelity == Buildings.Fluid.Types.FidelityLevel.Nominal and
         borFieDat.conDat.borCon == Buildings.Fluid.Geothermal.Borefields.Types.BoreholeConfiguration.DoubleUTubeParallel then
         dp_nominal
-      elseif i == 1 and computePressureDrop and not use_detailedPressureDrop and
+      elseif i == 1 and computePressureDrop and fidelity == Buildings.Fluid.Types.FidelityLevel.Nominal and
         borFieDat.conDat.borCon == Buildings.Fluid.Geothermal.Borefields.Types.BoreholeConfiguration.DoubleUTubeSeries then
         dp_nominal/2
       else
@@ -87,9 +85,8 @@ initial equation
   // PerLeg aggregation is implemented for the single U-tube only. Without this the
   // parameter would be silently ignored here and the model would quietly run at
   // PerSegment, which is the kind of mismatch that looks like a null result.
-  assert(propertyResolution ==
-           Buildings.Fluid.Types.PropertyResolution.PerSegment,
-    "propertyResolution = PerLeg is not implemented for the double U-tube borehole; "
+  assert(fidelity == Buildings.Fluid.Types.FidelityLevel.PerElement,
+    "fidelity = PerComponent is not implemented for the double U-tube borehole; "
   + "use PerSegment, or extend TwoUTube the way OneUTube does.");
 
 equation

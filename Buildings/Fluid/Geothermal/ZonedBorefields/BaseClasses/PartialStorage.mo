@@ -11,7 +11,7 @@ extends
   final dp_nominal=borFieDat.conDat.dp_nominal,
   final computeFlowResistance={
     computePressureDrop and
-    (use_detailedPressureDrop or _dp_nominal > Modelica.Constants.eps)
+    (fidelity <> Buildings.Fluid.Types.FidelityLevel.Nominal or _dp_nominal > Modelica.Constants.eps)
     for _dp_nominal in borFieDat.conDat.dp_nominal})
   annotation (IconMap(primitivesVisible=false));
 
@@ -86,71 +86,45 @@ extends
     annotation (
       Evaluate=true,
       Dialog(tab="Advanced", group="Pressure drop"));
-  parameter Boolean use_detailedPressureDrop = false
-    "Set to true to compute the vertical pipe pressure drop from Darcy-Weisbach instead of using the nominal borefield pressure drop"
-    annotation (
-      Evaluate=true,
-      Dialog(
-        tab="Advanced",
-        group="Pressure drop",
-        enable=computePressureDrop));
-  parameter Buildings.Fluid.Types.FluidProperties fluidProperties =
-    Buildings.Fluid.Types.FluidProperties.DefaultTemperature
-    "Fluid-property evaluation for the detailed pressure drop calculation"
-    annotation (
-      Evaluate=true,
-      Dialog(
-        tab="Advanced",
-        group="Pressure drop",
-        enable=computePressureDrop and use_detailedPressureDrop));
+  parameter Buildings.Fluid.Types.FidelityLevel fidelity = Buildings.Fluid.Types.FidelityLevel.Nominal
+    "Modelling fidelity of the pressure drop and the fluid properties"
+    annotation (Evaluate=true, Dialog(group="Fidelity"));
+
   parameter Modelica.Units.SI.Temperature T_ref = Medium.T_default
     "Reference temperature for fluid-property evaluation"
     annotation (Dialog(
       tab="Advanced",
       group="Pressure drop",
-      enable=use_detailedPressureDrop and
-             fluidProperties == Buildings.Fluid.Types.FluidProperties.DefaultTemperature));
+      enable=fidelity <> Buildings.Fluid.Types.FidelityLevel.Nominal and
+             fidelity == Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature));
   parameter Real kUBend(unit="1", min=0) = 2
     "Minor-loss coefficient of one U-bend"
     annotation (Dialog(
       tab="Advanced",
       group="Pressure drop",
-      enable=use_detailedPressureDrop));
+      enable=fidelity <> Buildings.Fluid.Types.FidelityLevel.Nominal));
         parameter Modelica.Units.SI.Density rhoMed =
     Medium.density(Medium.setState_pTX(
       Medium.p_default,
       T_ref,
       Medium.X_default))
-    "User-specified density used only if fluidProperties=Constant; ensure consistency with Medium"
+    "Density used for the pressure drop at fidelity Nominal and ReferenceTemperature; defaults to the medium at T_ref"
     annotation (Dialog(
       tab="Advanced",
       group="Pressure drop",
-      enable=use_detailedPressureDrop and
-             fluidProperties == Buildings.Fluid.Types.FluidProperties.Constant));
+      enable=fidelity <> Buildings.Fluid.Types.FidelityLevel.Nominal and
+             fidelity == Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature));
   parameter Modelica.Units.SI.DynamicViscosity muMed =
     Medium.dynamicViscosity(Medium.setState_pTX(
       Medium.p_default,
       T_ref,
       Medium.X_default))
-    "User-specified dynamic viscosity used only if fluidProperties=Constant; ensure consistency with Medium"
+    "Dynamic viscosity used for the pressure drop at fidelity Nominal and ReferenceTemperature; defaults to the medium at T_ref"
     annotation (Dialog(
       tab="Advanced",
       group="Pressure drop",
-      enable=use_detailedPressureDrop and
-             fluidProperties == Buildings.Fluid.Types.FluidProperties.Constant));
-  parameter Buildings.Fluid.Types.PropertyResolution propertyResolution=
-    Buildings.Fluid.Types.PropertyResolution.PerSegment
-    "Spatial resolution of temperature-dependent fluid-property evaluation"
-    annotation (
-      Evaluate=true,
-      Dialog(tab="Advanced", group="Fluid properties"));
-
-  parameter Boolean use_TDepRConv = false
-    "Set to true to evaluate fluid thermal properties from the local medium state for the pipe convection resistance"
-    annotation (
-      Evaluate=true,
-      Dialog(tab="Advanced", group="Heat transfer"));
-
+      enable=fidelity <> Buildings.Fluid.Types.FidelityLevel.Nominal and
+             fidelity == Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature));
 
   // Models
   replaceable
@@ -176,14 +150,11 @@ extends
     each final mSenFac=mSenFac,
     each final TFlu_start=TFlu_start,
     each final TGro_start=TGro_start,
-    each final use_detailedPressureDrop=use_detailedPressureDrop,
-    each final fluidProperties=fluidProperties,
+    each final fidelity=fidelity,
     each final T_ref=T_ref,
     each final rhoMed=rhoMed,
     each final muMed=muMed,
-    each final kUBend=kUBend,
-    each final use_TDepRConv=use_TDepRConv,
-    each final propertyResolution=propertyResolution) "Borehole"
+    each final kUBend=kUBend) "Borehole"
     annotation (Placement(transformation(extent={{-10,-50},{10,-30}})));
 
   Buildings.Fluid.Geothermal.ZonedBorefields.BaseClasses.HeatTransfer.GroundTemperatureResponse groTemRes(
@@ -415,8 +386,8 @@ to evaluate the total temperature change at each of the borehole segments.
 </p>
 Darcy-Weisbach pressure-drop calculation and temperature-dependent fluid-property
 evaluation are configured at the zoned borefield model level using
-<code>use_detailedPressureDrop</code>, <code>fluidProperties</code>, and
-<code>use_TDepRConv</code>. These options are propagated to the representative
+<code>fidelity</code>, <code>fidelity</code>, and
+<code>fidelity</code>. These options are propagated to the representative
 borehole model of each zone.
 </html>", revisions="<html>
 <ul>

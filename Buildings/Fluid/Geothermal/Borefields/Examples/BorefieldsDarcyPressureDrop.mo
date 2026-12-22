@@ -3,11 +3,11 @@ model BorefieldsDarcyPressureDrop
   "Validation model for Darcy-Weisbach pressure drop in borefields"
   extends Buildings.Fluid.Geothermal.Borefields.Examples.Borefields(
     borFieUTub(
-      use_detailedPressureDrop=true),
+      fidelity=Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature),
     borFie2UTubPar(
-      use_detailedPressureDrop=true),
+      fidelity=Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature),
     borFie2UTubSer(
-      use_detailedPressureDrop=true));
+      fidelity=Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature));
 
   annotation (
     __Dymola_Commands(file=

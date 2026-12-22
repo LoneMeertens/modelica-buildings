@@ -30,9 +30,8 @@ model PlugFlowPipeDiscretized "Simple example of discretized plug flow pipe"
     initDelay=true,
     T_start_in=fill(323.15, nSeg),
     disableComputeFlowResistance=false,
-    use_detailedPressureDrop=true,
+    fidelity=Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature,
     kMinor=0,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.DefaultTemperature,
     T_ref=293.15) "Pipe segments"
     annotation (Placement(transformation(extent={{0,-10},{20,10}})));
   Buildings.HeatTransfer.Sources.FixedTemperature

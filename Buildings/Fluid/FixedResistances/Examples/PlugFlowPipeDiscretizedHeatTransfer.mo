@@ -133,7 +133,7 @@ model PlugFlowPipeDiscretizedHeatTransfer
     T_start_in=fill(313.15, nSeg),
     T_start_out=fill(313.15, nSeg),
     disableComputeFlowResistance=true,
-    use_detailedPressureDrop=false,
+    fidelity=Buildings.Fluid.Types.FidelityLevel.Nominal,
     use_detailedHeatTransfer=false)
     "Discretized plug flow pipe with legacy heat-transfer calculation using equivalent diameter"
     annotation (Placement(transformation(extent={{-20,70},{0,90}})));
@@ -153,9 +153,8 @@ model PlugFlowPipeDiscretizedHeatTransfer
     T_start_in=fill(313.15, nSeg),
     T_start_out=fill(313.15, nSeg),
     disableComputeFlowResistance=true,
-    use_detailedPressureDrop=false,
+    fidelity=Buildings.Fluid.Types.FidelityLevel.Nominal,
     use_detailedHeatTransfer=true,
-    use_TDepRConv=false,
     includePipeWallResistance=false,
     kPip=kPip,
     roughness=roughness)
@@ -177,9 +176,8 @@ model PlugFlowPipeDiscretizedHeatTransfer
     T_start_in=fill(313.15, nSeg),
     T_start_out=fill(313.15, nSeg),
     disableComputeFlowResistance=true,
-    use_detailedPressureDrop=false,
+    fidelity=Buildings.Fluid.Types.FidelityLevel.Nominal,
     use_detailedHeatTransfer=true,
-    use_TDepRConv=false,
     includePipeWallResistance=true,
     kPip=kPip,
     roughness=roughness)
@@ -201,9 +199,8 @@ model PlugFlowPipeDiscretizedHeatTransfer
     T_start_in=fill(313.15, nSeg),
     T_start_out=fill(313.15, nSeg),
     disableComputeFlowResistance=true,
-    use_detailedPressureDrop=false,
     use_detailedHeatTransfer=true,
-    use_TDepRConv=true,
+    fidelity=Buildings.Fluid.Types.FidelityLevel.PerComponent,
     includePipeWallResistance=true,
     kPip=kPip,
     roughness=roughness)

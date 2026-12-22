@@ -3,9 +3,7 @@ model SeriesConnectedZonesTDepRConv
   "Validation of temperature-dependent pipe convection resistance"
   extends Buildings.Fluid.Geothermal.ZonedBorefields.Examples.SeriesConnectedZones(
     borHol(
-      use_detailedPressureDrop=false,
-      fluidProperties=Buildings.Fluid.Types.FluidProperties.DefaultTemperature,
-      use_TDepRConv=true),
+      fidelity=Buildings.Fluid.Types.FidelityLevel.Nominal),
     conDat(
       roughness=0.001e-3));
 
@@ -34,7 +32,7 @@ zoned borefield.
 </p>
 <p>
 Temperature-dependent pipe convection resistance is enabled by setting
-<code>use_TDepRConv=true</code> on the zoned borefield model instance.
+<code>fidelity = Buildings.Fluid.Types.FidelityLevel.PerComponent</code> on the zoned borefield model instance.
 The Darcy-Weisbach pressure-drop option is disabled so the validation isolates
 the effect of temperature-dependent convection resistance.
 </p>

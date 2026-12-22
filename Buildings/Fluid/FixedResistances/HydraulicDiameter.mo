@@ -32,21 +32,16 @@ model HydraulicDiameter
       group="Pressure drop",
       enable=computePressureDrop));
 
-  parameter Buildings.Fluid.Types.FluidProperties fluidProperties =
-    Buildings.Fluid.Types.FluidProperties.DefaultTemperature
-    "Fluid-property evaluation for the pressure drop calculation"
-    annotation (
-      Evaluate=true,
-      Dialog(
-        group="Fluid properties",
-        enable=computePressureDrop));
+  parameter Buildings.Fluid.Types.FidelityLevel fidelity = Buildings.Fluid.Types.FidelityLevel.Nominal
+    "Modelling fidelity of the pressure drop and the fluid properties"
+    annotation (Evaluate=true, Dialog(group="Fidelity"));
 
   parameter Modelica.Units.SI.Temperature T_ref = Medium.T_default
     "Reference temperature for fluid-property evaluation"
     annotation (Dialog(
       group="Fluid properties",
       enable=computePressureDrop and
-             fluidProperties == Buildings.Fluid.Types.FluidProperties.DefaultTemperature));
+             fidelity == Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature));
 
   parameter Modelica.Units.SI.Density rhoMed =
     Medium.density(Medium.setState_pTX(
@@ -57,7 +52,7 @@ model HydraulicDiameter
     annotation (Dialog(
       group="Fluid properties",
       enable=computePressureDrop and
-             fluidProperties == Buildings.Fluid.Types.FluidProperties.Constant));
+             fidelity == Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature));
 
   parameter Modelica.Units.SI.DynamicViscosity muMed =
     Medium.dynamicViscosity(Medium.setState_pTX(
@@ -68,7 +63,7 @@ model HydraulicDiameter
     annotation (Dialog(
       group="Fluid properties",
       enable=computePressureDrop and
-             fluidProperties == Buildings.Fluid.Types.FluidProperties.Constant));
+             fidelity == Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature));
 
   Modelica.Units.SI.PressureDifference dpMajor
     "Major Darcy-Weisbach pressure drop";
@@ -144,7 +139,7 @@ equation
   // aggregated them for the convection resistance alone, and using them here would override
   // a frozen-property pressure-drop setting.
   if use_suppliedProperties and computePressureDrop and
-     fluidProperties == Buildings.Fluid.Types.FluidProperties.ActualTemperature then
+     fidelity >= Buildings.Fluid.Types.FidelityLevel.PerComponent then
 
     // The parent has already evaluated the properties for this leg, so do not repeat
     // the evaluation per segment. Everything else behaves as the frozen-property case.
@@ -166,7 +161,7 @@ equation
     rhoMedAct = rhoMedSup;
 
   elseif computePressureDrop and
-     fluidProperties == Buildings.Fluid.Types.FluidProperties.ActualTemperature then
+     fidelity >= Buildings.Fluid.Types.FidelityLevel.PerComponent then
 
     XiAct =
       if allowFlowReversal then
@@ -214,7 +209,7 @@ equation
     rhoMedRef = Medium.density(staRef);
 
   elseif computePressureDrop and
-         fluidProperties == Buildings.Fluid.Types.FluidProperties.DefaultTemperature then
+         fidelity == Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature then
 
     XiAct = zeros(Medium.nXi);
     XAct = Medium.X_default;
@@ -347,23 +342,23 @@ If no minor losses should be included, keep the default values
 </p>
 <h4>Fluid properties</h4>
 <p>
-The parameter <code>fluidProperties</code> controls how density and dynamic
+The parameter <code>fidelity</code> controls how density and dynamic
 viscosity are evaluated for the pressure drop calculation.
 </p>
 <p>
-If <code>fluidProperties=Buildings.Fluid.Types.FluidProperties.Constant</code>,
+If <code>fidelity=Buildings.Fluid.Types.FidelityLevel.Constant</code>,
 the pressure drop calculation uses the user-specified constant density
 <code>rhoMed</code> and dynamic viscosity <code>muMed</code>.
 </p>
 <p>
-If <code>fluidProperties=Buildings.Fluid.Types.FluidProperties.DefaultTemperature</code>,
+If <code>fidelity=Buildings.Fluid.Types.FidelityLevel.DefaultTemperature</code>,
 the density and dynamic viscosity are evaluated at the fixed reference
 temperature <code>T_ref</code>. These values remain fixed during the simulation.
 This option is useful when the pressure drop should be computed with fixed
 fluid properties at a selected reference temperature.
 </p>
 <p>
-If <code>fluidProperties=Buildings.Fluid.Types.FluidProperties.ActualTemperature</code>,
+If <code>fidelity=Buildings.Fluid.Types.FidelityLevel.ActualTemperature</code>,
 the density and dynamic viscosity are evaluated from the current fluid
 temperature during the simulation. This allows the pressure drop to vary with
 the fluid state.

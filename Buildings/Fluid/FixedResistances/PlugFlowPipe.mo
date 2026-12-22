@@ -176,7 +176,7 @@ modeled by connecting an external thermal model to the pipe heat port.
 </p>
 <p>
 The internal convection resistance can optionally use temperature-dependent
-fluid properties by setting <code>use_TDepRConv=true</code>. In that case, the
+fluid properties by setting <code>fidelity</code> at <code>Buildings.Fluid.Types.FidelityLevel.PerComponent</code> or above. In that case, the
 fluid type and, for glycol-water media, the glycol mass fraction are derived
 from the redeclared <code>Medium</code>, consistent with the borefield models.
 </p>

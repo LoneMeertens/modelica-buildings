@@ -17,7 +17,7 @@ model OneUTube "Single U-tube borehole heat exchanger"
     each final energyDynamics=energyDynamics,
     each final mSenFac=mSenFac,
     final dp1_nominal={
-      if i == 1 and computePressureDrop and not use_detailedPressureDrop then
+      if i == 1 and computePressureDrop and fidelity == Buildings.Fluid.Types.FidelityLevel.Nominal then
         dp_nominal
       else
         0
@@ -27,11 +27,9 @@ model OneUTube "Single U-tube borehole heat exchanger"
     each final m2_flow_nominal=m_flow_nominal,
     each final borFieDat=borFieDat,
     each final computePressureDrop=computePressureDrop,
-    each final use_detailedPressureDrop=use_detailedPressureDrop,
-    each final fluidProperties=fluidProperties,
+    each final fidelity=fidelity,
     each final T_ref=T_ref,
     each final kUBend=kUBend,
-    each final use_TDepRConv=use_TDepRConv,
     each final use_suppliedProperties=aggregateProperties,
     each cpMedSup1=cpAgg1,
     each kMedSup1=kAgg1,
@@ -52,9 +50,9 @@ model OneUTube "Single U-tube borehole heat exchanger"
 
 protected
   final parameter Boolean aggregateProperties=
-    propertyResolution == Buildings.Fluid.Types.PropertyResolution.PerLeg and
-    (use_TDepRConv or
-     fluidProperties == Buildings.Fluid.Types.FluidProperties.ActualTemperature)
+    fidelity == Buildings.Fluid.Types.FidelityLevel.PerComponent and
+    (fidelity >= Buildings.Fluid.Types.FidelityLevel.PerComponent or
+     fidelity >= Buildings.Fluid.Types.FidelityLevel.PerComponent)
     "True if the fluid properties are evaluated once per leg rather than per segment";
 
   final parameter Buildings.Fluid.BaseClasses.Media.Types.TemperatureDependentPropertyFluid

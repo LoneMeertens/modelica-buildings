@@ -115,9 +115,7 @@ model ParallelZonesWithHorizontalPipes
     dT_dz=0,
     allowFlowReversal=false,
     computePressureDrop=true,
-    use_detailedPressureDrop=true,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.ActualTemperature,
-    use_TDepRConv=true)
+    fidelity=Buildings.Fluid.Types.FidelityLevel.PerComponent)
     "Zoned borefield with three parallel zones"
     annotation (Placement(transformation(extent={{40,-10},{60,10}})));
 
@@ -167,10 +165,9 @@ model ParallelZonesWithHorizontalPipes
     each T_start_in=T_start,
     each T_start_out=T_start,
     each disableComputeFlowResistance=false,
-    each use_detailedPressureDrop=true,
-    each fluidProperties=Buildings.Fluid.Types.FluidProperties.ActualTemperature,
+    each fidelity=Buildings.Fluid.Types.FidelityLevel.PerComponent,
     each use_detailedHeatTransfer=true,
-    each use_TDepRConv=true,
+    each fidelity=Buildings.Fluid.Types.FidelityLevel.PerComponent,
     each includePipeWallResistance=true,
     each kPip=kPip)
     "Horizontal supply pipes, one per zone"
@@ -210,10 +207,9 @@ model ParallelZonesWithHorizontalPipes
     each T_start_in=T_start,
     each T_start_out=T_start,
     each disableComputeFlowResistance=false,
-    each use_detailedPressureDrop=true,
-    each fluidProperties=Buildings.Fluid.Types.FluidProperties.ActualTemperature,
+    each fidelity=Buildings.Fluid.Types.FidelityLevel.PerComponent,
     each use_detailedHeatTransfer=true,
-    each use_TDepRConv=true,
+    each fidelity=Buildings.Fluid.Types.FidelityLevel.PerComponent,
     each includePipeWallResistance=true,
     each kPip=kPip)
     "Horizontal return pipes, one per zone"

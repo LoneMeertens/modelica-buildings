@@ -54,7 +54,7 @@ algorithm
       Return Water as a harmless default for unsupported media.
 
       The actual restriction must be enforced separately, and only when
-      use_TDepPressureDrop or use_TDepRConv is true. This avoids accidentally
+      the fidelity level requests live fluid properties. This avoids accidentally
       rejecting arbitrary media when temperature-dependent property evaluation
       is disabled.
     */

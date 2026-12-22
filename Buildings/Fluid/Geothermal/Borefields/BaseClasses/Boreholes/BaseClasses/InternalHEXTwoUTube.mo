@@ -49,12 +49,11 @@ model InternalHEXTwoUTube
       final mSenFac=mSenFac),
     redeclare final Buildings.Fluid.FixedResistances.PressureDropPipe preDro1(
       final computePressureDrop=computePressureDrop,
-      final use_detailedPressureDrop=use_detailedPressureDrop,
+      final fidelity=fidelity,
       final length=hSeg,
       final dh=2*(borFieDat.conDat.rTub - borFieDat.conDat.eTub),
       final roughness=borFieDat.conDat.roughness,
       final kMinor=kUBend/2,
-      final fluidProperties=fluidProperties,
       final T_ref=T_ref,
       final rhoMed=rhoMed,
       final muMed=muMed,
@@ -64,13 +63,12 @@ model InternalHEXTwoUTube
       final deltaM=deltaM1,
       final dp_nominal=dp1_nominal),
     redeclare final Buildings.Fluid.FixedResistances.PressureDropPipe preDro2(
+      final fidelity=fidelity,
       final computePressureDrop=computePressureDrop,
-      final use_detailedPressureDrop=use_detailedPressureDrop,
       final length=hSeg,
       final dh=2*(borFieDat.conDat.rTub - borFieDat.conDat.eTub),
       final roughness=borFieDat.conDat.roughness,
       final kMinor=kUBend/2,
-      final fluidProperties=fluidProperties,
       final T_ref=T_ref,
       final rhoMed=rhoMed,
       final muMed=muMed,
@@ -80,13 +78,12 @@ model InternalHEXTwoUTube
       final deltaM=deltaM2,
       final dp_nominal=dp2_nominal),
     redeclare final Buildings.Fluid.FixedResistances.PressureDropPipe preDro3(
+      final fidelity=fidelity,
       final computePressureDrop=computePressureDrop,
-      final use_detailedPressureDrop=use_detailedPressureDrop,
       final length=hSeg,
       final dh=2*(borFieDat.conDat.rTub - borFieDat.conDat.eTub),
       final roughness=borFieDat.conDat.roughness,
       final kMinor=kUBend/2,
-      final fluidProperties=fluidProperties,
       final T_ref=T_ref,
       final rhoMed=rhoMed,
       final muMed=muMed,
@@ -96,13 +93,12 @@ model InternalHEXTwoUTube
       final deltaM=deltaM3,
       final dp_nominal=dp3_nominal),
     redeclare final Buildings.Fluid.FixedResistances.PressureDropPipe preDro4(
+      final fidelity=fidelity,
       final computePressureDrop=computePressureDrop,
-      final use_detailedPressureDrop=use_detailedPressureDrop,
       final length=hSeg,
       final dh=2*(borFieDat.conDat.rTub - borFieDat.conDat.eTub),
       final roughness=borFieDat.conDat.roughness,
       final kMinor=kUBend/2,
-      final fluidProperties=fluidProperties,
       final T_ref=T_ref,
       final rhoMed=rhoMed,
       final muMed=muMed,
@@ -240,7 +236,7 @@ initial equation
       instanceName=getInstanceName());
 
 equation
-  if use_TDepRConv then
+  if fidelity >= Buildings.Fluid.Types.FidelityLevel.PerComponent then
 
     (cpMed1Act, kMed1Act, muMed1Act, rhoMed1Act) =
       .Buildings.Fluid.BaseClasses.Media.Functions.fluidProperties_T(

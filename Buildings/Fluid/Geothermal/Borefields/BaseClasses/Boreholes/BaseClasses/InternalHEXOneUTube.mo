@@ -26,12 +26,11 @@ model InternalHEXOneUTube
       final mSenFac=mSenFac),
     redeclare final Buildings.Fluid.FixedResistances.PressureDropPipe preDro1(
       final computePressureDrop=computePressureDrop,
-      final use_detailedPressureDrop=use_detailedPressureDrop,
+      final fidelity=fidelity,
       final length=hSeg,
       final dh=2*(borFieDat.conDat.rTub - borFieDat.conDat.eTub),
       final roughness=borFieDat.conDat.roughness,
       final kMinor=kUBend/2,
-      final fluidProperties=fluidProperties,
       final T_ref=T_ref,
       final rhoMed=rhoMed,
       final muMed=muMed,
@@ -44,13 +43,12 @@ model InternalHEXOneUTube
       muMedSup=muMedSup1,
       rhoMedSup=rhoMedSup1),
     redeclare final Buildings.Fluid.FixedResistances.PressureDropPipe preDro2(
+      final fidelity=fidelity,
       final computePressureDrop=computePressureDrop,
-      final use_detailedPressureDrop=use_detailedPressureDrop,
       final length=hSeg,
       final dh=2*(borFieDat.conDat.rTub - borFieDat.conDat.eTub),
       final roughness=borFieDat.conDat.roughness,
       final kMinor=kUBend/2,
-      final fluidProperties=fluidProperties,
       final T_ref=T_ref,
       final rhoMed=rhoMed,
       final muMed=muMed,
@@ -171,8 +169,8 @@ equation
   // used only when the convection resistance is asked to be temperature-dependent. Gating
   // on use_suppliedProperties alone made the resistance temperature-dependent whenever the
   // parent aggregated properties for the PRESSURE DROP, silently overriding
-  // use_TDepRConv=false.
-  if use_suppliedProperties and use_TDepRConv then
+  // a fidelity level below PerComponent.
+  if use_suppliedProperties and fidelity >= Buildings.Fluid.Types.FidelityLevel.PerComponent then
 
     cpMed1Act = cpMedSup1;
     kMed1Act = kMedSup1;
@@ -184,7 +182,7 @@ equation
     muMed2Act = muMedSup2;
     rhoMed2Act = rhoMedSup2;
 
-  elseif use_TDepRConv then
+  elseif fidelity >= Buildings.Fluid.Types.FidelityLevel.PerComponent then
 
     (cpMed1Act, kMed1Act, muMed1Act, rhoMed1Act) =
       .Buildings.Fluid.BaseClasses.Media.Functions.fluidProperties_T(

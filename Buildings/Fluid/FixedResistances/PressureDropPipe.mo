@@ -9,19 +9,15 @@ model PressureDropPipe
       Evaluate=true,
       Dialog(group="Pressure drop"));
 
-  parameter Boolean use_detailedPressureDrop = false
-    "Set to true to compute pressure drop from pipe geometry using Darcy-Weisbach equation"
-    annotation (
-      Evaluate=true,
-      Dialog(
-        group="Pressure drop",
-        enable=computePressureDrop));
+  parameter Buildings.Fluid.Types.FidelityLevel fidelity = Buildings.Fluid.Types.FidelityLevel.Nominal
+    "Modelling fidelity of the pressure drop and the fluid properties"
+    annotation (Evaluate=true, Dialog(group="Fidelity"));
 
   parameter Modelica.Units.SI.PressureDifference dp_nominal(displayUnit="Pa") = 0
     "Pressure drop at nominal mass flow rate"
     annotation (Dialog(
       group="Nominal pressure drop",
-      enable=computePressureDrop and not use_detailedPressureDrop));
+      enable=computePressureDrop and fidelity == Buildings.Fluid.Types.FidelityLevel.Nominal));
 
   parameter Real n(min=1, max=2) = 2
     "Flow exponent, n=1 for laminar, n=2 for turbulent"
@@ -30,7 +26,7 @@ model PressureDropPipe
       Dialog(
         tab="Advanced",
         group="Nominal pressure drop",
-        enable=computePressureDrop and not use_detailedPressureDrop and
+        enable=computePressureDrop and fidelity == Buildings.Fluid.Types.FidelityLevel.Nominal and
                abs(dp_nominal) > Modelica.Constants.eps));
 
   parameter Boolean from_dp = false
@@ -40,7 +36,7 @@ model PressureDropPipe
       Dialog(
         tab="Advanced",
         group="Nominal pressure drop",
-        enable=computePressureDrop and not use_detailedPressureDrop and
+        enable=computePressureDrop and fidelity == Buildings.Fluid.Types.FidelityLevel.Nominal and
                abs(dp_nominal) > Modelica.Constants.eps));
 
   parameter Boolean linearized = false
@@ -50,7 +46,7 @@ model PressureDropPipe
       Dialog(
         tab="Advanced",
         group="Nominal pressure drop",
-        enable=computePressureDrop and not use_detailedPressureDrop and
+        enable=computePressureDrop and fidelity == Buildings.Fluid.Types.FidelityLevel.Nominal and
                abs(dp_nominal) > Modelica.Constants.eps));
 
   parameter Real deltaM(min=1E-6) = 0.3
@@ -60,48 +56,39 @@ model PressureDropPipe
       Dialog(
         tab="Advanced",
         group="Nominal pressure drop",
-        enable=computePressureDrop and not use_detailedPressureDrop and
+        enable=computePressureDrop and fidelity == Buildings.Fluid.Types.FidelityLevel.Nominal and
                abs(dp_nominal) > Modelica.Constants.eps and not linearized));
 
   parameter Modelica.Units.SI.Length length
     "Pipe length"
     annotation (Dialog(
       group="Geometry",
-      enable=computePressureDrop and use_detailedPressureDrop));
+      enable=computePressureDrop and fidelity <> Buildings.Fluid.Types.FidelityLevel.Nominal));
 
   parameter Modelica.Units.SI.Length dh
     "Hydraulic diameter"
     annotation (Dialog(
       group="Geometry",
-      enable=computePressureDrop and use_detailedPressureDrop));
+      enable=computePressureDrop and fidelity <> Buildings.Fluid.Types.FidelityLevel.Nominal));
 
   parameter Modelica.Units.SI.Length roughness = 0.001e-3
     "Absolute pipe wall roughness"
     annotation (Dialog(
       group="Geometry",
-      enable=computePressureDrop and use_detailedPressureDrop));
+      enable=computePressureDrop and fidelity <> Buildings.Fluid.Types.FidelityLevel.Nominal));
 
   parameter Real kMinor(unit="1", min=0) = 0
     "Total minor-loss coefficient"
     annotation (Dialog(
       group="Pressure drop",
-      enable=computePressureDrop and use_detailedPressureDrop));
-
-  parameter Buildings.Fluid.Types.FluidProperties fluidProperties =
-    Buildings.Fluid.Types.FluidProperties.DefaultTemperature
-    "Fluid-property evaluation for the detailed pressure drop calculation"
-    annotation (
-      Evaluate=true,
-      Dialog(
-        group="Fluid properties",
-        enable=computePressureDrop and use_detailedPressureDrop));
+      enable=computePressureDrop and fidelity <> Buildings.Fluid.Types.FidelityLevel.Nominal));
 
   parameter Modelica.Units.SI.Temperature T_ref = Medium.T_default
     "Reference temperature for fluid-property evaluation"
     annotation (Dialog(
       group="Fluid properties",
-      enable=computePressureDrop and use_detailedPressureDrop and
-             fluidProperties == Buildings.Fluid.Types.FluidProperties.DefaultTemperature));
+      enable=computePressureDrop and fidelity <> Buildings.Fluid.Types.FidelityLevel.Nominal and
+             fidelity == Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature));
 
   parameter Modelica.Units.SI.Density rhoMed =
     Medium.density(Medium.setState_pTX(
@@ -111,8 +98,8 @@ model PressureDropPipe
     "Constant fluid density used for detailed pressure drop calculation"
     annotation (Dialog(
       group="Fluid properties",
-      enable=computePressureDrop and use_detailedPressureDrop and
-             fluidProperties == Buildings.Fluid.Types.FluidProperties.Constant));
+      enable=computePressureDrop and fidelity <> Buildings.Fluid.Types.FidelityLevel.Nominal and
+             fidelity == Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature));
 
   parameter Modelica.Units.SI.DynamicViscosity muMed =
     Medium.dynamicViscosity(Medium.setState_pTX(
@@ -122,8 +109,8 @@ model PressureDropPipe
     "Constant fluid dynamic viscosity used for detailed pressure drop calculation"
     annotation (Dialog(
       group="Fluid properties",
-      enable=computePressureDrop and use_detailedPressureDrop and
-             fluidProperties == Buildings.Fluid.Types.FluidProperties.Constant));
+      enable=computePressureDrop and fidelity <> Buildings.Fluid.Types.FidelityLevel.Nominal and
+             fidelity == Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature));
 
   Modelica.Units.SI.PressureDifference dpMajor
     "Major Darcy-Weisbach pressure drop";
@@ -144,12 +131,12 @@ model PressureDropPipe
 
 protected
   final parameter Boolean use_detailedPressureDrop_internal =
-    computePressureDrop and use_detailedPressureDrop
+    computePressureDrop and fidelity <> Buildings.Fluid.Types.FidelityLevel.Nominal
     "Set to true to use detailed Darcy-Weisbach pressure drop model"
     annotation (Evaluate=true);
 
   final parameter Boolean use_nominalPressureDrop_internal =
-    computePressureDrop and not use_detailedPressureDrop
+    computePressureDrop and fidelity == Buildings.Fluid.Types.FidelityLevel.Nominal
     "Set to true to use nominal pressure drop model"
     annotation (Evaluate=true);
 
@@ -188,7 +175,7 @@ protected
     final dh=dh,
     final roughness=roughness,
     final kMinor=kMinor,
-    final fluidProperties=fluidProperties,
+    final fidelity=fidelity,
     final T_ref=T_ref,
     final rhoMed=rhoMed,
     final muMed=muMed,
@@ -259,11 +246,11 @@ pressure loss calculation.
 <p>
 If <code>computePressureDrop=false</code>, the model uses a lossless pipe.
 If <code>computePressureDrop=true</code> and
-<code>use_detailedPressureDrop=false</code>, the model uses the nominal pressure
+<code>fidelity = Buildings.Fluid.Types.FidelityLevel.Nominal</code>, the model uses the nominal pressure
 drop model when <code>abs(dp_nominal) &gt; 0</code>, and otherwise uses a
 lossless pipe.
 If <code>computePressureDrop=true</code> and
-<code>use_detailedPressureDrop=true</code>, the model uses the detailed
+a fidelity level above <code>Nominal</code>, the model uses the detailed
 Darcy-Weisbach pressure drop model.
 </p>
 <p>

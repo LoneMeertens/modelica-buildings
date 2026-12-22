@@ -65,13 +65,12 @@ model PressureDropPipe
     redeclare package Medium = Medium,
     m_flow_nominal=0.2,
     computePressureDrop=false,
-    use_detailedPressureDrop=false,
+    fidelity=Buildings.Fluid.Types.FidelityLevel.Nominal,
     dp_nominal=0,
     length=1,
     dh=0.027, 
     roughness=0.001e-3,
     kMinor=0,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.DefaultTemperature,
     T_ref=293.15)
     "Lossless pipe option"
     annotation (Placement(transformation(extent={{-10,32},{10,52}})));
@@ -80,7 +79,7 @@ model PressureDropPipe
     redeclare package Medium = Medium,
     m_flow_nominal=0.2,
     computePressureDrop=true,
-    use_detailedPressureDrop=false,
+    fidelity=Buildings.Fluid.Types.FidelityLevel.Nominal,
     dp_nominal=80,
     n=2,
     from_dp=false,
@@ -89,7 +88,6 @@ model PressureDropPipe
     dh=0.027, 
     roughness=0.001e-3,
     kMinor=0,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.DefaultTemperature,
     T_ref=293.15)
     "Nominal pressure drop option"
     annotation (Placement(transformation(extent={{-10,-8},{10,12}})));
@@ -98,13 +96,12 @@ model PressureDropPipe
     redeclare package Medium = Medium,
     m_flow_nominal=0.2,
     computePressureDrop=true,
-    use_detailedPressureDrop=true,
+    fidelity=Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature,
     dp_nominal=0,
     length=1,
     dh=0.027, 
     roughness=0.001e-3,
     kMinor=0,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.DefaultTemperature,
     T_ref=293.15)
     "Detailed Darcy-Weisbach pressure drop option"
     annotation (Placement(transformation(extent={{-10,-48},{10,-28}})));
@@ -166,12 +163,12 @@ The example compares the three pressure drop options available in the wrapper:
 </li>
 <li>
 <code>resNom</code> uses the nominal pressure drop option by setting
-<code>use_detailedPressureDrop=false</code> and specifying
+<code>fidelity = Buildings.Fluid.Types.FidelityLevel.Nominal</code> and specifying
 <code>dp_nominal</code>.
 </li>
 <li>
 <code>resDet</code> uses the detailed Darcy-Weisbach pressure drop option by
-setting <code>use_detailedPressureDrop=true</code> and specifying the pipe
+setting <code>fidelity = Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature</code> and specifying the pipe
 geometry.
 </li>
 </ul>

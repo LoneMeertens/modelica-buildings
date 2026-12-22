@@ -76,13 +76,10 @@ model PlugFlowPipeDiscretized
     annotation (
       Evaluate=true,
       Dialog(group="Heat transfer"));
-  parameter Boolean use_TDepRConv = false
-    "Set to true to evaluate fluid properties from local fluid temperature for internal convection resistance"
-    annotation (
-      Evaluate=true,
-      Dialog(
-        group="Heat transfer",
-        enable=use_detailedHeatTransfer));
+  parameter Buildings.Fluid.Types.FidelityLevel fidelity = Buildings.Fluid.Types.FidelityLevel.Nominal
+    "Modelling fidelity of the pressure drop and the fluid properties"
+    annotation (Evaluate=true, Dialog(group="Fidelity"));
+
   parameter Boolean includePipeWallResistance = true
     "Set to true to include pipe wall conduction resistance"
     annotation (
@@ -110,19 +107,11 @@ model PlugFlowPipeDiscretized
     "=false to disable computation of flow resistance"
     annotation (Dialog(tab="Advanced"));
 
-    parameter Boolean use_detailedPressureDrop = true
-    "Set to true to compute pressure drop from pipe geometry using Darcy-Weisbach equation"
-    annotation (
-      Evaluate=true,
-      Dialog(
-        group="Pressure drop",
-        enable=not disableComputeFlowResistance));
-
   parameter Modelica.Units.SI.PressureDifference dp_nominal(displayUnit="Pa") = 0
     "Pressure drop at nominal mass flow rate"
     annotation (Dialog(
       group="Nominal pressure drop",
-      enable=not disableComputeFlowResistance and not use_detailedPressureDrop));
+      enable=not disableComputeFlowResistance and fidelity == Buildings.Fluid.Types.FidelityLevel.Nominal));
 
   parameter Real deltaM(min=1E-6) = 0.3
     "Fraction of nominal mass flow rate where transition to turbulent occurs"
@@ -131,30 +120,21 @@ model PlugFlowPipeDiscretized
       Dialog(
         tab="Advanced",
         group="Nominal pressure drop",
-        enable=not disableComputeFlowResistance and not use_detailedPressureDrop and
+        enable=not disableComputeFlowResistance and fidelity == Buildings.Fluid.Types.FidelityLevel.Nominal and
                abs(dp_nominal) > Modelica.Constants.eps and not linearized));
 
   parameter Real kMinor(unit="1", min=0) = 0
     "Total minor-loss coefficient"
     annotation (Dialog(
       group="Pressure drop",
-      enable=not disableComputeFlowResistance and use_detailedPressureDrop));
-
-  parameter Buildings.Fluid.Types.FluidProperties fluidProperties =
-    Buildings.Fluid.Types.FluidProperties.DefaultTemperature
-    "Fluid-property evaluation for the detailed pressure drop calculation"
-    annotation (
-      Evaluate=true,
-      Dialog(
-        group="Fluid properties",
-        enable=not disableComputeFlowResistance and use_detailedPressureDrop));
+      enable=not disableComputeFlowResistance and fidelity <> Buildings.Fluid.Types.FidelityLevel.Nominal));
 
   parameter Modelica.Units.SI.Temperature T_ref = Medium.T_default
     "Reference temperature for fluid-property evaluation"
     annotation (Dialog(
       group="Fluid properties",
-      enable=not disableComputeFlowResistance and use_detailedPressureDrop and
-             fluidProperties == Buildings.Fluid.Types.FluidProperties.DefaultTemperature));
+      enable=not disableComputeFlowResistance and fidelity <> Buildings.Fluid.Types.FidelityLevel.Nominal and
+             fidelity == Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature));
 
   parameter Modelica.Units.SI.Density rhoMed =
     Medium.density(Medium.setState_pTX(
@@ -164,8 +144,8 @@ model PlugFlowPipeDiscretized
     "Constant fluid density used for detailed pressure drop calculation"
     annotation (Dialog(
       group="Fluid properties",
-      enable=not disableComputeFlowResistance and use_detailedPressureDrop and
-             fluidProperties == Buildings.Fluid.Types.FluidProperties.Constant));
+      enable=not disableComputeFlowResistance and fidelity <> Buildings.Fluid.Types.FidelityLevel.Nominal and
+             fidelity == Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature));
 
   parameter Modelica.Units.SI.DynamicViscosity muMed =
     Medium.dynamicViscosity(Medium.setState_pTX(
@@ -175,8 +155,8 @@ model PlugFlowPipeDiscretized
     "Constant fluid dynamic viscosity used for detailed pressure drop calculation"
     annotation (Dialog(
       group="Fluid properties",
-      enable=not disableComputeFlowResistance and use_detailedPressureDrop and
-             fluidProperties == Buildings.Fluid.Types.FluidProperties.Constant));
+      enable=not disableComputeFlowResistance and fidelity <> Buildings.Fluid.Types.FidelityLevel.Nominal and
+             fidelity == Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature));
 
   Modelica.Thermal.HeatTransfer.Interfaces.HeatPort_a heatPorts[nSeg]
     "Heat transfer to or from surrounding for each pipe segment (positive if pipe is colder than surrounding)"
@@ -226,7 +206,7 @@ model PlugFlowPipeDiscretized
     final allowFlowReversal=allowFlowReversal,
     final show_T=false,
     final computePressureDrop=not disableComputeFlowResistance,
-    final use_detailedPressureDrop=use_detailedPressureDrop,
+    final fidelity=fidelity,
     final dp_nominal=dp_nominal,
     final n=n,
     final from_dp=from_dp,
@@ -236,12 +216,11 @@ model PlugFlowPipeDiscretized
     final dh=dh,
     final roughness=roughness,
     final kMinor=kMinor,
-    final fluidProperties=fluidProperties,
     final T_ref=T_ref,
     final rhoMed=rhoMed,
     final muMed=muMed,
     dp(nominal=
-      if not disableComputeFlowResistance and use_detailedPressureDrop then
+      if not disableComputeFlowResistance and fidelity <> Buildings.Fluid.Types.FidelityLevel.Nominal then
         if rho_default > 500 then
           totLen*200
         else
@@ -279,17 +258,15 @@ protected
     each final thickness=thickness,
     each final m_flow_small=m_flow_small,
     each final use_detailedHeatTransfer=use_detailedHeatTransfer,
-    each final use_TDepRConv=use_TDepRConv,
+    each final fidelity=fidelity,
     each final includePipeWallResistance=includePipeWallResistance,
     each final kPip=kPip,
     each final initDelay=initDelay,
     each final have_pipCap=have_pipCap,
     each final have_symmetry=have_symmetry,
     each final computePressureDrop=false,
-    each final use_detailedPressureDrop=false,
     each final dp_nominal=0,
     each final kMinor=0,
-    each final fluidProperties=fluidProperties,
     each final T_ref=T_ref,
     each final rhoMed=rhoMed,
     each final muMed=muMed)
@@ -456,9 +433,9 @@ The thermal plug-flow segments are internally configured as lossless pipes.
 <p>
 The pressure drop wrapper allows selecting between lossless, nominal and
 detailed Darcy-Weisbach pressure drop calculations. If
-<code>use_detailedPressureDrop=false</code>, the model uses the nominal pressure
+<code>fidelity = Buildings.Fluid.Types.FidelityLevel.Nominal</code>, the model uses the nominal pressure
 drop formulation or becomes lossless if <code>dp_nominal=0</code>. If
-<code>use_detailedPressureDrop=true</code>, the pressure drop is computed from
+a fidelity level above <code>Nominal</code>, the pressure drop is computed from
 the total pipe length, hydraulic diameter and fluid properties.
 </p>
 </html>"));

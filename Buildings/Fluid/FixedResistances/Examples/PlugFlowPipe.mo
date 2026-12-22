@@ -34,9 +34,8 @@ model PlugFlowPipe "Simple example of plug flow pipe"
     T_start_in=323.15,
     T_start_out=323.15,
     disableComputeFlowResistance=false,
-    use_detailedPressureDrop=true,
+    fidelity=Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature,
     kMinor=0,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.DefaultTemperature,
     T_ref=293.15,use_detailedHeatTransfer = false)
     "Pipe"
     annotation (Placement(transformation(extent={{0,10},{20,30}})));
@@ -85,9 +84,8 @@ model PlugFlowPipe "Simple example of plug flow pipe"
     T_start_in=323.15,
     T_start_out=323.15,
     disableComputeFlowResistance=false,
-    use_detailedPressureDrop=true,
+    fidelity=Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature,
     kMinor=0,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.DefaultTemperature,
     T_ref=293.15)
     "Pipe"
     annotation (Placement(transformation(extent={{0,-30},{20,-10}})));

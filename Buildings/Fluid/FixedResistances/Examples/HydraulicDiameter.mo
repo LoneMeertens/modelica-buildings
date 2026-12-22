@@ -37,7 +37,7 @@ model HydraulicDiameter
     dh=0.027, 
     roughness=0.001e-3,
     kMinor=0,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.Constant,
+    fidelity=Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature,
     rhoMed=998.2,
     muMed=1.002e-3,computePressureDrop = true)
     "Resistance with user-specified constant fluid properties"
@@ -50,7 +50,7 @@ model HydraulicDiameter
     dh=0.027,   
     roughness=0.001e-3,
     kMinor=0,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.DefaultTemperature,
+    fidelity=Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature,
     T_ref=293.15)
     "Resistance with fluid properties evaluated at a fixed reference temperature"
     annotation (Placement(transformation(extent={{-10.0,-10.0},{10.0,10.0}},rotation = 0.0,origin = {0.0,0.0})));
@@ -62,7 +62,7 @@ model HydraulicDiameter
     dh=0.027, 
     roughness=0.001e-3,
     kMinor=0,
-    fluidProperties=Buildings.Fluid.Types.FluidProperties.ActualTemperature)
+    fidelity=Buildings.Fluid.Types.FidelityLevel.PerComponent)
     "Resistance with fluid properties evaluated from the current fluid temperature"
     annotation (Placement(transformation(extent={{-10,-48},{10,-28}})));
 

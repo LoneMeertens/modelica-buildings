@@ -59,14 +59,14 @@ Pressure losses can be disabled, computed with the nominal pressure-drop
 formulation, or computed with a detailed Darcy-Weisbach formulation. If
 <code>computePressureDrop=false</code>, the borefield is hydraulically
 lossless. If <code>computePressureDrop=true</code> and
-<code>use_detailedPressureDrop=false</code>, the model uses the nominal
+<code>fidelity = Buildings.Fluid.Types.FidelityLevel.Nominal</code>, the model uses the nominal
 <code>dp_nominal</code> / <code>m_flow_nominal</code> pressure-drop
 formulation. If <code>computePressureDrop=true</code> and
-<code>use_detailedPressureDrop=true</code>, the vertical ground heat exchanger
+<code>fidelity = Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature</code>, the vertical ground heat exchanger
 pipes are modeled with a detailed Darcy-Weisbach pressure-drop calculation.
 The detailed calculation can use constant fluid properties, properties evaluated
 at a reference temperature, or properties evaluated at the local fluid
-temperature, depending on the value of <code>fluidProperties</code>.
+temperature, depending on the value of <code>fidelity</code>.
 </li>
 </ul>
 <p>
@@ -160,13 +160,13 @@ Further information on this discretization can be found in the &#34;Model descri
 <p>
 The pipe convection resistance can be evaluated using either nominal fluid
 properties or temperature-dependent fluid properties. The model-level parameter
-<code>use_TDepRConv</code> enables the temperature-dependent formulation.
+<code>fidelity</code> enables the temperature-dependent formulation.
 This option is particularly useful for fluids whose viscosity and thermal
 properties vary significantly over the operating temperature range, for example
 water-glycol mixtures.
 </p>
 <p>
-When <code>use_TDepRConv=true</code>, the fluid type and, for glycol-water
+When <code>fidelity = Buildings.Fluid.Types.FidelityLevel.PerComponent</code>, the fluid type and, for glycol-water
 media, the glycol mass fraction are derived from the redeclared
 <code>Medium</code>. The supported media for temperature-dependent property
 evaluation are
@@ -199,10 +199,10 @@ Buildings.Fluid.FixedResistances.Functions.churchillFrictionFactor</a>.
 Pressure losses can be represented in three ways. If
 <code>computePressureDrop=false</code>, no pressure drop is computed. If
 <code>computePressureDrop=true</code> and
-<code>use_detailedPressureDrop=false</code>, the model uses the nominal
+<code>fidelity = Buildings.Fluid.Types.FidelityLevel.Nominal</code>, the model uses the nominal
 pressure-drop formulation based on <code>dp_nominal</code> and
 <code>m_flow_nominal</code>. If <code>computePressureDrop=true</code> and
-<code>use_detailedPressureDrop=true</code>, the model uses a detailed
+<code>fidelity = Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature</code>, the model uses a detailed
 Darcy-Weisbach pressure-drop calculation for the vertical ground heat exchanger
 pipes.
 </p>
@@ -219,23 +219,23 @@ Buildings.Fluid.FixedResistances.HydraulicDiameter</a>.
 </p>
 <p>
 For the detailed Darcy-Weisbach calculation, the parameter
-<code>fluidProperties</code> controls how density and dynamic viscosity are
+<code>fidelity</code> controls how density and dynamic viscosity are
 evaluated:
 </p>
 <ul>
 <li>
-<code>Buildings.Fluid.Types.FluidProperties.Constant</code>: uses the
+<code>Buildings.Fluid.Types.FidelityLevel.Constant</code>: uses the
 user-specified constant values <code>rhoMed</code> and <code>muMed</code>.
 This is intended as an expert option and should be kept consistent with the
 redeclared <code>Medium</code>.
 </li>
 <li>
-<code>Buildings.Fluid.Types.FluidProperties.DefaultTemperature</code>: evaluates
+<code>Buildings.Fluid.Types.FidelityLevel.DefaultTemperature</code>: evaluates
 density and viscosity from the redeclared <code>Medium</code> at the reference
 temperature <code>T_ref</code>.
 </li>
 <li>
-<code>Buildings.Fluid.Types.FluidProperties.ActualTemperature</code>: evaluates
+<code>Buildings.Fluid.Types.FidelityLevel.ActualTemperature</code>: evaluates
 density and viscosity from the local fluid temperature during the simulation.
 </li>
 </ul>
@@ -296,7 +296,7 @@ This function uses the Churchill friction-factor formulation from
 Buildings.Fluid.FixedResistances.Functions.churchillFrictionFactor</a>
 together with a Gnielinski Nussult correlation for the turbulent regime. This provides a
 continuous formulation across laminar, transitional and turbulent flow regimes.
-If <code>use_TDepRConv</code> is enabled, the fluid properties used for the
+If <code>fidelity</code> is enabled, the fluid properties used for the
 convection resistance are evaluated at the local fluid temperature.
 The borehole segments do not take into account axial effects,
 thus only radial (horizontal) effects are considered within the borehole(s). The thermal

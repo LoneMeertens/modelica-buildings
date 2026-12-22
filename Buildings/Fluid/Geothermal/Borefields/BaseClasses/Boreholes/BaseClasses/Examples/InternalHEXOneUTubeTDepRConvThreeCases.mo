@@ -84,9 +84,7 @@ model InternalHEXOneUTubeTDepRConvThreeCases
       energyDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,
       TFlu_start=293.15,
       TGro_start=283.15,
-      use_detailedPressureDrop=true,
-      fluidProperties=Buildings.Fluid.Types.FluidProperties.DefaultTemperature,
-      use_TDepRConv=false)
+      fidelity=Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature)
     "Fixed-property water case"
     annotation (Placement(transformation(extent={{-10,50},{10,70}})));
 
@@ -102,9 +100,7 @@ model InternalHEXOneUTubeTDepRConvThreeCases
       energyDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,
       TFlu_start=293.15,
       TGro_start=283.15,
-      use_detailedPressureDrop=true,
-      fluidProperties=Buildings.Fluid.Types.FluidProperties.ActualTemperature,
-      use_TDepRConv=true)
+      fidelity=Buildings.Fluid.Types.FidelityLevel.PerComponent)
     "Water medium with local temperature-dependent water correlations"
     annotation (Placement(transformation(extent={{-10,10},{10,30}})));
 
@@ -120,9 +116,7 @@ model InternalHEXOneUTubeTDepRConvThreeCases
       energyDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,
       TFlu_start=293.15,
       TGro_start=283.15,
-      use_detailedPressureDrop=true,
-      fluidProperties=Buildings.Fluid.Types.FluidProperties.DefaultTemperature,
-      use_TDepRConv=false)
+      fidelity=Buildings.Fluid.Types.FidelityLevel.ReferenceTemperature)
     "Fixed-property glycol case"
     annotation (Placement(transformation(extent={{-10,-30},{10,-10}})));
 
@@ -138,9 +132,7 @@ model InternalHEXOneUTubeTDepRConvThreeCases
       energyDynamics=Modelica.Fluid.Types.Dynamics.FixedInitial,
       TFlu_start=293.15,
       TGro_start=283.15,
-      use_detailedPressureDrop=true,
-      fluidProperties=Buildings.Fluid.Types.FluidProperties.ActualTemperature,
-      use_TDepRConv=true)
+      fidelity=Buildings.Fluid.Types.FidelityLevel.PerComponent)
     "Glycol medium with local temperature-dependent glycol correlations"
     annotation (Placement(transformation(extent={{-10,-70},{10,-50}})));
 
@@ -361,7 +353,7 @@ convection resistance visible.
 </p>
 <p>
 Temperature-dependent pipe convection resistance is enabled by setting
-<code>use_TDepRConv=true</code> on the internal heat exchanger instances.
+<code>fidelity = Buildings.Fluid.Types.FidelityLevel.PerComponent</code> on the internal heat exchanger instances.
 The fluid type and glycol mass fraction are derived from the redeclared
 <code>Medium</code>. The glycol mass fraction can be adjusted with
 <code>X_aGly</code>, which is used only in the glycol medium redeclaration.
