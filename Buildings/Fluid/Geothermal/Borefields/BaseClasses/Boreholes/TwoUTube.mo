@@ -85,9 +85,14 @@ initial equation
   // PerLeg aggregation is implemented for the single U-tube only. Without this the
   // parameter would be silently ignored here and the model would quietly run at
   // PerSegment, which is the kind of mismatch that looks like a null result.
-  assert(fidelity == Buildings.Fluid.Types.FidelityLevel.PerElement,
+  // Only the per-component level is missing here: the leg aggregation that OneUTube does is
+  // implemented for the single U-tube only. Nominal and ReferenceTemperature evaluate no live
+  // properties at all, and PerElement evaluates them per segment, so both are fine.
+  // This guard used to read "fidelity == PerElement", which also rejected Nominal and
+  // ReferenceTemperature -- a regression introduced with the FidelityLevel refactor.
+  assert(fidelity <> Buildings.Fluid.Types.FidelityLevel.PerComponent,
     "fidelity = PerComponent is not implemented for the double U-tube borehole; "
-  + "use PerSegment, or extend TwoUTube the way OneUTube does.");
+  + "use PerElement, or extend TwoUTube the way OneUTube does.");
 
 equation
   // Couple borehole port_a and port_b to first borehole segment.
