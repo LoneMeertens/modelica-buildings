@@ -106,21 +106,39 @@ model InternalHEXOneUTube
   parameter Boolean use_suppliedProperties = false
     "Set to true if the parent model evaluates the fluid properties and supplies them"
     annotation (Evaluate=true, Dialog(tab="Advanced", group="Heat transfer"));
-  input Modelica.Units.SI.SpecificHeatCapacity cpMedSup1 = Medium.cp_const
+  // These defaults used to read Medium.cp_const, lambda_const, eta_const and d_const, which
+  // only a constant-property medium declares, so redeclaring a temperature-dependent medium
+  // was a translation error rather than a slow run. Evaluating them at the medium's default
+  // state gives the identical value for a constant-property medium and works for any medium.
+  // It is the idiom PartialInternalHEX already uses for cpMed, kMed and muMed.
+protected
+  final parameter Medium.ThermodynamicState staMed_default = Medium.setState_pTX(
+    p=Medium.p_default, T=Medium.T_default, X=Medium.X_default[1:Medium.nXi])
+    "Medium state at its default conditions";
+  final parameter Modelica.Units.SI.SpecificHeatCapacity cpMed_defaultMedium =
+    Medium.specificHeatCapacityCp(staMed_default) "Default specific heat capacity";
+  final parameter Modelica.Units.SI.ThermalConductivity kMed_defaultMedium =
+    Medium.thermalConductivity(staMed_default) "Default thermal conductivity";
+  final parameter Modelica.Units.SI.DynamicViscosity muMed_defaultMedium =
+    Medium.dynamicViscosity(staMed_default) "Default dynamic viscosity";
+  final parameter Modelica.Units.SI.Density rhoMed_defaultMedium =
+    Medium.density(staMed_default) "Default density";
+public
+  input Modelica.Units.SI.SpecificHeatCapacity cpMedSup1 = cpMed_defaultMedium
     "Supplied specific heat capacity of pipe 1, used if use_suppliedProperties";
-  input Modelica.Units.SI.ThermalConductivity kMedSup1 = Medium.lambda_const
+  input Modelica.Units.SI.ThermalConductivity kMedSup1 = kMed_defaultMedium
     "Supplied thermal conductivity of pipe 1, used if use_suppliedProperties";
-  input Modelica.Units.SI.DynamicViscosity muMedSup1 = Medium.eta_const
+  input Modelica.Units.SI.DynamicViscosity muMedSup1 = muMed_defaultMedium
     "Supplied dynamic viscosity of pipe 1, used if use_suppliedProperties";
-  input Modelica.Units.SI.Density rhoMedSup1 = Medium.d_const
+  input Modelica.Units.SI.Density rhoMedSup1 = rhoMed_defaultMedium
     "Supplied density of pipe 1, used if use_suppliedProperties";
-  input Modelica.Units.SI.SpecificHeatCapacity cpMedSup2 = Medium.cp_const
+  input Modelica.Units.SI.SpecificHeatCapacity cpMedSup2 = cpMed_defaultMedium
     "Supplied specific heat capacity of pipe 2, used if use_suppliedProperties";
-  input Modelica.Units.SI.ThermalConductivity kMedSup2 = Medium.lambda_const
+  input Modelica.Units.SI.ThermalConductivity kMedSup2 = kMed_defaultMedium
     "Supplied thermal conductivity of pipe 2, used if use_suppliedProperties";
-  input Modelica.Units.SI.DynamicViscosity muMedSup2 = Medium.eta_const
+  input Modelica.Units.SI.DynamicViscosity muMedSup2 = muMed_defaultMedium
     "Supplied dynamic viscosity of pipe 2, used if use_suppliedProperties";
-  input Modelica.Units.SI.Density rhoMedSup2 = Medium.d_const
+  input Modelica.Units.SI.Density rhoMedSup2 = rhoMed_defaultMedium
     "Supplied density of pipe 2, used if use_suppliedProperties";
 
 protected
