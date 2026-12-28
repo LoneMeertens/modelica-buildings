@@ -53,7 +53,7 @@ model InternalHEXTwoUTube
       final length=hSeg,
       final dh=2*(borFieDat.conDat.rTub - borFieDat.conDat.eTub),
       final roughness=borFieDat.conDat.roughness,
-      final kMinor=kUBend/2,
+      final kMinor=kMinor1,
       final T_ref=T_ref,
       final rhoMed=rhoMed,
       final muMed=muMed,
@@ -68,7 +68,7 @@ model InternalHEXTwoUTube
       final length=hSeg,
       final dh=2*(borFieDat.conDat.rTub - borFieDat.conDat.eTub),
       final roughness=borFieDat.conDat.roughness,
-      final kMinor=kUBend/2,
+      final kMinor=kMinor2,
       final T_ref=T_ref,
       final rhoMed=rhoMed,
       final muMed=muMed,
@@ -83,7 +83,7 @@ model InternalHEXTwoUTube
       final length=hSeg,
       final dh=2*(borFieDat.conDat.rTub - borFieDat.conDat.eTub),
       final roughness=borFieDat.conDat.roughness,
-      final kMinor=kUBend/2,
+      final kMinor=kMinor3,
       final T_ref=T_ref,
       final rhoMed=rhoMed,
       final muMed=muMed,
@@ -98,7 +98,7 @@ model InternalHEXTwoUTube
       final length=hSeg,
       final dh=2*(borFieDat.conDat.rTub - borFieDat.conDat.eTub),
       final roughness=borFieDat.conDat.roughness,
-      final kMinor=kUBend/2,
+      final kMinor=kMinor4,
       final T_ref=T_ref,
       final rhoMed=rhoMed,
       final muMed=muMed,
@@ -107,6 +107,15 @@ model InternalHEXTwoUTube
       final n=n4,
       final deltaM=deltaM4,
       final dp_nominal=dp4_nominal));
+
+  // Per-pipe minor losses. A double U-tube has a bend at the bottom of each U, and in the
+  // SERIES configuration one more at the top where pipe 2 joins pipe 3. The caller places
+  // them; the defaults keep the previous behaviour of half a bend in every pipe.
+  parameter Real kMinor1(unit="1", min=0) = kUBend/2 "Minor loss coefficient, pipe 1";
+  parameter Real kMinor2(unit="1", min=0) = kUBend/2 "Minor loss coefficient, pipe 2";
+  parameter Real kMinor3(unit="1", min=0) = kUBend/2 "Minor loss coefficient, pipe 3";
+  parameter Real kMinor4(unit="1", min=0) = kUBend/2 "Minor loss coefficient, pipe 4";
+
   
   Modelica.Units.SI.ThermalResistance RVol1_val
     "Convective and thermal resistance at fluid 1";

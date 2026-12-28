@@ -29,7 +29,10 @@ model OneUTube "Single U-tube borehole heat exchanger"
     each final computePressureDrop=computePressureDrop,
     each final fidelity=fidelity,
     each final T_ref=T_ref,
-    each final kUBend=kUBend,
+    // The U-bend exists once, at the bottom of the borehole, where
+    // intHex[nSeg].port_b1 connects to intHex[nSeg].port_a2. Passing it to every segment
+    // charged the loss nSeg times over: K totalled nSeg*kUBend instead of kUBend.
+    final kUBend={if i == nSeg then kUBend else 0 for i in 1:nSeg},
     each final use_suppliedProperties=aggregateProperties,
     each cpMedSup1=cpAgg1,
     each kMedSup1=kAgg1,

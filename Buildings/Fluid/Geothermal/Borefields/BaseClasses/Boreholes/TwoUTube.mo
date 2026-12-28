@@ -9,7 +9,24 @@ model TwoUTube "Double U-tube borehole heat exchanger"
     each final computePressureDrop=computePressureDrop,
     each final fidelity=fidelity,
     each final T_ref=T_ref,
+    // Where the bends physically are. Both configurations turn at the bottom, pipe 1 into
+    // pipe 2 and pipe 3 into pipe 4, so those four pipes each carry half a bend in the
+    // BOTTOM segment only. The series configuration turns once more at the TOP, pipe 2 into
+    // pipe 3, so those two carry half a bend in the first segment as well. A parcel
+    // therefore passes one bend in parallel and three in series.
+    // Passing kUBend to every segment charged nSeg*kUBend in parallel and 2*nSeg*kUBend in
+    // series, against the correct kUBend and 3*kUBend.
     each final kUBend=kUBend,
+    final kMinor1={if i == nSeg then kUBend/2 else 0 for i in 1:nSeg},
+    final kMinor2={(if i == nSeg then kUBend/2 else 0)
+                 + (if i == 1 and borFieDat.conDat.borCon ==
+                      Buildings.Fluid.Geothermal.Borefields.Types.BoreholeConfiguration.DoubleUTubeSeries
+                    then kUBend/2 else 0) for i in 1:nSeg},
+    final kMinor3={(if i == nSeg then kUBend/2 else 0)
+                 + (if i == 1 and borFieDat.conDat.borCon ==
+                      Buildings.Fluid.Geothermal.Borefields.Types.BoreholeConfiguration.DoubleUTubeSeries
+                    then kUBend/2 else 0) for i in 1:nSeg},
+    final kMinor4={if i == nSeg then kUBend/2 else 0 for i in 1:nSeg},
     each final hSeg=borFieDat.conDat.hBor/nSeg,
     final dp1_nominal={
       if i == 1 and computePressureDrop and fidelity == Buildings.Fluid.Types.FidelityLevel.Nominal and
